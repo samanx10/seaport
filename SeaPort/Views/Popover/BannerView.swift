@@ -23,14 +23,15 @@ struct BannerView: View {
                 .foregroundStyle(style.tint)
             Text(banner.message)
                 .font(.system(size: 12))
-                .foregroundStyle(Theme.ink)
+                .foregroundStyle(Theme.primaryText)
                 .lineLimit(2)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Opaque base keeps the text legible over the popover gradient.
-        .background(ZStack { Theme.bg2; style.tint.opacity(0.22) })
+        // Thick material keeps the text legible over the rows below.
+        .background(.thickMaterial)
+        .background(style.tint.opacity(0.18))
         .overlay(alignment: .bottom) {
             Rectangle().fill(style.tint.opacity(0.55)).frame(height: 1)
         }
@@ -42,7 +43,7 @@ struct BannerView: View {
 
         init(_ kind: BannerKind) {
             switch kind {
-            case .success: (icon, tint) = ("checkmark.circle.fill", Theme.cyan)
+            case .success: (icon, tint) = ("checkmark.circle.fill", Theme.positive)
             case .info:    (icon, tint) = ("info.circle.fill", Theme.accent)
             case .error:   (icon, tint) = ("exclamationmark.triangle.fill", Theme.danger)
             }

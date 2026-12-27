@@ -3,7 +3,6 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var settings: SettingsStore
 
-    @Environment(\.settingsPalette) private var palette
     @State private var selection: Pane = .general
     @FocusState private var focusedPane: Pane?
 
@@ -56,10 +55,10 @@ struct SettingsView: View {
             }
             .id(selection)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(palette.pane)
+            .background(Color(nsColor: .windowBackgroundColor))
         }
-        .foregroundStyle(palette.text)
-        .tint(palette.tint)
+        .foregroundStyle(Theme.primaryText)
+        .tint(Theme.accent)
         .frame(minWidth: 720, minHeight: 480)
     }
 
@@ -83,10 +82,9 @@ struct SettingsView: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .background {
             if reduceTransparency {
-                palette.sidebar
+                Color(nsColor: .underPageBackgroundColor)
             } else {
                 Rectangle().fill(.regularMaterial)
-                    .overlay(palette.sidebar.opacity(0.45))
             }
         }
         .onMoveCommand { direction in
@@ -126,9 +124,9 @@ struct SettingsView: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-            .foregroundStyle(isSelected ? palette.accent : palette.secondaryText)
+            .foregroundStyle(isSelected ? Theme.accent : Theme.secondaryText)
             .contentShape(shape)
-            .background(isSelected ? palette.accent.opacity(0.14) : .clear, in: shape)
+            .background(isSelected ? Theme.accent.opacity(0.14) : .clear, in: shape)
             .settingsHoverFeedback(radius: 7)
         }
         .buttonStyle(.plain)
@@ -148,7 +146,6 @@ struct SettingsView: View {
 }
 
 struct SettingsSection<Content: View>: View {
-    @Environment(\.settingsPalette) private var palette
 
     var title: LocalizedStringKey? = nil
     var subtitle: LocalizedStringKey? = nil
@@ -165,7 +162,7 @@ struct SettingsSection<Content: View>: View {
                     if let subtitle {
                         Text(subtitle)
                             .font(.caption)
-                            .foregroundStyle(palette.secondaryText)
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
             }
@@ -173,10 +170,10 @@ struct SettingsSection<Content: View>: View {
             VStack(alignment: .leading, spacing: 8, content: content)
                 .padding(inset)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(palette.section, in: RoundedRectangle(cornerRadius: 10))
+                .background(Theme.fill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(Theme.line, lineWidth: 1)
+                        .strokeBorder(Theme.separator, lineWidth: 1)
                         .allowsHitTesting(false)
                 }
         }
@@ -184,31 +181,16 @@ struct SettingsSection<Content: View>: View {
 }
 
 struct SettingsDivider: View {
-    @Environment(\.settingsPalette) private var palette
 
     var vertical = false
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         Rectangle()
-            .fill(vertical ? palette.text.opacity(0.16) : palette.text.opacity(0.08))
+            .fill(Theme.separator)
             .frame(width: vertical ? 1 / displayScale : nil, height: vertical ? nil : 1 / displayScale)
             .accessibilityHidden(true)
     }
-}
-
-extension EnvironmentValues {
-    var settingsPalette: SettingsPalette { SettingsPalette() }
-}
-
-struct SettingsPalette {
-    var pane: Color { Theme.bg0 }
-    var sidebar: Color { Theme.bg2 }
-    var section: Color { Theme.surfaceHi }
-    var text: Color { Theme.ink }
-    var secondaryText: Color { Theme.inkDim }
-    var accent: Color { Theme.accent }
-    var tint: Color { Theme.accent }
 }
 
 extension View {
@@ -223,7 +205,6 @@ private struct SettingsHoverFeedback: ViewModifier {
 
     @Environment(\.isEnabled) private var isEnabled
     @State private var isHovered = false
-    @Environment(\.settingsPalette) private var palette
 
     func body(content: Content) -> some View {
         content
@@ -231,7 +212,7 @@ private struct SettingsHoverFeedback: ViewModifier {
             .background {
                 if isEnabled && isHovered {
                     RoundedRectangle(cornerRadius: radius)
-                        .fill(palette.accent.opacity(0.09))
+                        .fill(Theme.highlight)
                         .padding(-outset)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)

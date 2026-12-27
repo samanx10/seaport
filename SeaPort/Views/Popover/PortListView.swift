@@ -44,7 +44,6 @@ struct PortListView: View {
     private func flatList(_ ports: [PortInfo]) -> some View {
         ForEach(ports) { port in
             row(port)
-            if port.id != ports.last?.id { RowSeparator() }
         }
     }
 
@@ -93,14 +92,5 @@ struct PortListView: View {
             provider.installHint().command,
             confirmation: String(localized: "tunnel.installHintCopied \(provider.displayName)")
         )
-    }
-}
-
-struct RowSeparator: View {
-    var body: some View {
-        Rectangle()
-            .fill(Theme.line)
-            .frame(height: 1)
-            .padding(.leading, 14)
     }
 }

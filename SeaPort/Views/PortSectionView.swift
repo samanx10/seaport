@@ -15,7 +15,6 @@ struct PortSectionView<RowContent: View>: View {
         if !isCollapsed {
             ForEach(ports) { port in
                 row(port)
-                if port.id != ports.last?.id { RowSeparator() }
             }
         }
     }
@@ -25,7 +24,7 @@ struct PortSectionView<RowContent: View>: View {
             HStack(spacing: 8) {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(Theme.inkFaint)
+                    .foregroundStyle(Theme.tertiaryText)
                     .rotationEffect(.degrees(isCollapsed ? 0 : 90))
 
                 if isPinned {
@@ -36,22 +35,21 @@ struct PortSectionView<RowContent: View>: View {
 
                 title
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Theme.inkDim)
+                    .foregroundStyle(Theme.secondaryText)
 
                 Text(verbatim: String(count))
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Theme.inkFaint)
+                    .foregroundStyle(Theme.tertiaryText)
                     .monospacedDigit()
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(Theme.ink.opacity(0.05), in: Capsule())
+                    .background(Theme.fill, in: Capsule())
 
                 Spacer()
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .contentShape(Rectangle())
-            .background(Theme.bg0.opacity(0.55))
         }
         .buttonStyle(.plain)
         .accessibilityValue(isCollapsed ? Text("Collapsed") : Text("Expanded"))

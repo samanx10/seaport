@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct AboutTab: View {
-    @Environment(\.settingsPalette) private var palette
 
     var body: some View {
         SettingsSection(inset: 16) {
@@ -13,10 +12,10 @@ struct AboutTab: View {
                         .font(.system(size: 17, weight: .semibold))
                     Text(versionLine)
                         .font(.system(size: 11))
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(Theme.secondaryText)
                     Text("A localhost port dashboard for developers.")
                         .font(.callout)
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
 
@@ -24,7 +23,7 @@ struct AboutTab: View {
 
             Text("about.updateNote")
                 .font(.callout)
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 16) {
@@ -34,7 +33,7 @@ struct AboutTab: View {
                     .settingsHoverFeedback(outset: 2)
             }
             .font(.callout.weight(.medium))
-            .foregroundStyle(palette.accent)
+            .foregroundStyle(Theme.accent)
             .padding(.top, 4)
         }
     }

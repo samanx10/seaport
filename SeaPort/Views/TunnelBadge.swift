@@ -7,17 +7,17 @@ struct TunnelBadge: View {
     var body: some View {
         HStack(spacing: 6) {
             Circle()
-                .fill(Theme.cyan)
+                .fill(Theme.positive)
                 .frame(width: 5, height: 5)
             Text(label)
                 .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(Theme.cyan)
+                .foregroundStyle(Theme.positive)
         }
         .padding(.horizontal, 7)
         .padding(.vertical, 2)
         .background(
             Capsule()
-                .fill(Theme.cyan.opacity(0.08))
+                .fill(Theme.positive.opacity(0.08))
         )
     }
 }

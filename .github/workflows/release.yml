@@ -21,13 +21,17 @@ concurrency:
 jobs:
   release:
     name: Build and publish
-    runs-on: macos-26
+    # Newest SDK so the app adopts the latest macOS look; it still runs on macOS 14+.
+    runs-on: xcode-27
     timeout-minutes: 45
     env:
       DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
       NOTARY_API_KEY: ${{ secrets.NOTARY_API_KEY }}
     steps:
       - uses: actions/checkout@v5
+
+      - name: Toolchain
+        run: sw_vers -productVersion && xcodebuild -version
 
       - name: Run tests
         run: swift test

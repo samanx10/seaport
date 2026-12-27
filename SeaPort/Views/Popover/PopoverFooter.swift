@@ -35,7 +35,6 @@ struct PopoverFooter: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(Theme.bg2.opacity(0.6))
     }
 }
 
@@ -45,11 +44,11 @@ private struct ScanCadenceLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: store.scanFailed ? "exclamationmark.triangle" : "clock")
-                .foregroundStyle(store.scanFailed ? Theme.warning : Theme.inkFaint)
+                .foregroundStyle(store.scanFailed ? Theme.warning : Theme.secondaryText)
                 .accessibilityHidden(true)
             Text(text)
                 .font(.system(size: 11))
-                .foregroundStyle(Theme.inkFaint)
+                .foregroundStyle(Theme.secondaryText)
         }
     }
 
@@ -73,7 +72,7 @@ private struct FooterIcon: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: size))
-            .foregroundStyle(isSelected ? Theme.ink : Theme.inkDim)
+            .foregroundStyle(isSelected ? Theme.primaryText : Theme.secondaryText)
             .offset(y: verticalOffset)
             .frame(width: 30, height: 28)
             .contentShape(Rectangle())
@@ -120,7 +119,7 @@ private struct ViewModeToggle: View {
             segment(.sections, icon: "list.bullet.below.rectangle", size: 10, title: "popover.viewMode.sections")
             segment(.list, icon: "list.bullet", size: 11, title: "popover.viewMode.list")
         }
-        .background(Theme.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 5))
+        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 5))
     }
 
     private func segment(_ mode: PopoverViewMode, icon: String, size: CGFloat, title: LocalizedStringKey) -> some View {
@@ -132,7 +131,7 @@ private struct ViewModeToggle: View {
                 .background {
                     if isActive {
                         RoundedRectangle(cornerRadius: 3)
-                            .fill(Theme.ink.opacity(0.18))
+                            .fill(Theme.highlight)
                             .padding(2)
                     }
                 }

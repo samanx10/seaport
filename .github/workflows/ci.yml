@@ -14,18 +14,32 @@ permissions:
 
 jobs:
   test:
-    name: Test
-    runs-on: macos-26
+    name: Test (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "macOS 26, Xcode 26", runner: macos-26 }
+          - { name: "macOS 27, Xcode 27", runner: xcode-27 }
     steps:
       - uses: actions/checkout@v5
+      - name: Toolchain
+        run: sw_vers -productVersion && xcodebuild -version
       - name: Run tests
         run: swift test
 
   build:
-    name: Build app
-    runs-on: macos-26
+    name: Build app (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "macOS 26, Xcode 26", runner: macos-26 }
+          - { name: "macOS 27, Xcode 27", runner: xcode-27 }
     steps:
       - uses: actions/checkout@v5
       - name: Install XcodeGen

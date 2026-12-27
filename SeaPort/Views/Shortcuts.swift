@@ -1,11 +1,9 @@
 import KeyboardShortcuts
 
 extension KeyboardShortcuts.Name {
-    /// Toggles the SeaPort popover from anywhere in the system.
-    /// Default: ⌘⌥P. User-configurable via the Settings window
-    /// (lands in step 11).
+    /// Toggles the popover from anywhere. Default ⌃⌥⌘P: apps almost never bind all three modifiers; changeable in Settings.
     static let togglePopover = Self(
         "togglePopover",
-        default: .init(.p, modifiers: [.command, .option])
+        default: .init(.p, modifiers: [.control, .option, .command])
     )
 }

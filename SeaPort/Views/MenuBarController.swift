@@ -10,18 +10,22 @@ final class PopoverState {
     var collapsedSearchSections: Set<String> = []
 }
 
-/// Owns the status item and the popover. The popover's SwiftUI tree exists
-/// only while it is shown, so a closed popover costs no view memory or renders.
+/// Owns the status item and the drop-down panel. The panel's SwiftUI tree
+/// exists only while it is shown, so a closed panel costs no view memory or renders.
 @MainActor
-final class MenuBarController: NSObject, NSPopoverDelegate {
+final class MenuBarController: NSObject {
 
-    private static let popoverSize = NSSize(width: 460, height: 600)
+    private static let panelSize = NSSize(width: 460, height: 600)
+    private static let panelGap: CGFloat = 6
+    private static let screenMargin: CGFloat = 8
 
     private let store: PortStore
     private let tunnelStore: TunnelStore
     private let statusItem: NSStatusItem
-    private let popover = NSPopover()
+    private let panel = MenuBarPanel()
     private let popoverState = PopoverState()
+    private var outsideClickMonitor: Any?
+    private var resignKeyObserver: NSObjectProtocol?
 
     init(store: PortStore, tunnelStore: TunnelStore) {
         self.store = store
@@ -29,9 +33,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
 
-        popover.behavior = .transient
-        popover.delegate = self
-        popover.contentSize = Self.popoverSize
+        panel.onCancel = { [weak self] in self?.closePanel() }
         configureStatusItem()
         trackBadge()
         KeyboardShortcuts.onKeyUp(for: .togglePopover) { [weak self] in
@@ -40,36 +42,81 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     }
 
     func setAppearance(_ appearance: NSAppearance) {
-        popover.appearance = appearance
+        panel.appearance = appearance
     }
 
-    // MARK: - Popover
+    // MARK: - Panel
 
     private func togglePopover() {
-        if popover.isShown {
-            popover.performClose(nil)
-            return
-        }
-        guard let button = statusItem.button else { return }
-        popover.contentViewController = NSHostingController(
+        panel.isVisible ? closePanel() : showPanel()
+    }
+
+    private func showPanel() {
+        guard let button = statusItem.button, let buttonWindow = button.window else { return }
+        let content = NSHostingView(
             rootView: PopoverView(store: store)
                 .environment(tunnelStore)
                 .environment(store.settings)
                 .environment(popoverState)
         )
-        popover.contentSize = Self.popoverSize
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        // Popovers open unfocused; make the window key so search takes typing at once.
-        popover.contentViewController?.view.window?.makeKey()
-    }
+        content.frame = NSRect(origin: .zero, size: Self.panelSize)
+        panel.setContent(content)
 
-    func popoverWillShow(_ notification: Notification) {
+        let anchor = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil))
+        panel.setFrame(Self.panelFrame(below: anchor, on: buttonWindow.screen), display: false)
+
         store.setPopoverVisible(true)
+        button.highlight(true)
+        panel.makeKeyAndOrderFront(nil)
+        startDismissMonitors()
     }
 
-    func popoverDidClose(_ notification: Notification) {
-        popover.contentViewController = nil
+    private func closePanel() {
+        guard panel.isVisible else { return }
+        stopDismissMonitors()
+        panel.orderOut(nil)
+        panel.setContent(nil)
+        statusItem.button?.highlight(false)
         store.setPopoverVisible(false)
+    }
+
+    /// Left-aligned under the status item like a native menu, kept on screen.
+    private static func panelFrame(below anchor: NSRect, on screen: NSScreen?) -> NSRect {
+        var frame = NSRect(
+            x: anchor.minX,
+            y: anchor.minY - panelGap - panelSize.height,
+            width: panelSize.width,
+            height: panelSize.height
+        )
+        if let visible = screen?.visibleFrame {
+            frame.origin.x = min(max(frame.minX, visible.minX + screenMargin), visible.maxX - screenMargin - frame.width)
+        }
+        return frame
+    }
+
+    /// Closes on a click in another app, or when another window of ours takes
+    /// focus (e.g. Settings), unless it's a sheet presented by the panel.
+    private func startDismissMonitors() {
+        outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            Task { @MainActor in self?.closePanel() }
+        }
+        resignKeyObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResignKeyNotification,
+            object: panel,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.panel.attachedSheet == nil, !self.panel.isKeyWindow else { return }
+                self.closePanel()
+            }
+        }
+    }
+
+    private func stopDismissMonitors() {
+        if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
+        if let resignKeyObserver { NotificationCenter.default.removeObserver(resignKeyObserver) }
+        outsideClickMonitor = nil
+        resignKeyObserver = nil
     }
 
     // MARK: - Status item

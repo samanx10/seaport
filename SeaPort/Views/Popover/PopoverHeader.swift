@@ -11,13 +11,13 @@ struct PopoverHeader: View {
                     .font(.system(size: 16, weight: .semibold))
                 Text("popover.header.title")
                     .font(.system(size: 11))
-                    .foregroundStyle(Theme.inkDim)
+                    .foregroundStyle(Theme.secondaryText)
             }
             Spacer()
             ScanStatusLabel(store: store)
                 .font(.system(size: 11))
                 .monospacedDigit()
-                .foregroundStyle(Theme.inkFaint)
+                .foregroundStyle(Theme.secondaryText)
         }
         .padding(.horizontal, 18)
         .padding(.top, 18)

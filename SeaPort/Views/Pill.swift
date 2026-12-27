@@ -14,9 +14,9 @@ struct Pill: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 13, weight: .regular))
-                .foregroundStyle(highlighted ? accent : Theme.inkDim)
+                .foregroundStyle(highlighted ? accent : Theme.secondaryText)
                 .frame(width: 28, height: 28)
-                .background(highlighted ? accent.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 6))
+                .background(highlighted ? Theme.highlight : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

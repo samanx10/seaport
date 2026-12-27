@@ -33,7 +33,7 @@ scan to your phone. Built with SwiftUI + AppKit, targets macOS 14+.
 
 Download [**SeaPort.dmg**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg),
 open it, and drag `SeaPort.app` to `/Applications`. SeaPort lives in the
-menu bar: click the waves icon or press ⌘⌥P.
+menu bar: click the waves icon or press ⌃⌥⌘P.
 
 > Builds are not notarized yet, so macOS blocks the first launch. Open
 > **System Settings > Privacy & Security** and click **Open Anyway**, or run
@@ -56,7 +56,7 @@ menu bar: click the waves icon or press ⌘⌥P.
 - Light on resources: in-process port scanning (no `lsof` subprocess),
   full speed only while the popover is open, paused while your display
   sleeps
-- Global hotkey (default ⌘⌥P, configurable)
+- Global hotkey (default ⌃⌥⌘P, configurable)
 - Settings: refresh interval, appearance, badge mode, port range,
   process blocklist, launch at login,
   tunnel provider
@@ -65,8 +65,8 @@ menu bar: click the waves icon or press ⌘⌥P.
 
 ### Prerequisites
 
-- macOS 14+
-- Xcode 15+
+- macOS 14+ (CI builds and tests on macOS 26 and 27)
+- Xcode 15+ (Xcode 26 or later for Liquid Glass; releases build with Xcode 27)
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
 - Optional: [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) and/or [`ngrok`](https://ngrok.com/download) for the tunnel feature
 

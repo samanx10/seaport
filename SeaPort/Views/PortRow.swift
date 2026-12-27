@@ -37,8 +37,11 @@ struct PortRow: View {
             }
         }
         .background {
-            (isExpanded ? Theme.accent.opacity(0.07) : isEnabled && isHovering ? Theme.ink.opacity(0.04) : .clear)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: isHovering)
+            // Inset, rounded highlight like a native menu item.
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(isExpanded || (isEnabled && isHovering) ? Theme.highlight : .clear)
+                .padding(.horizontal, 6)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: isHovering)
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isExpanded)
         .onChange(of: tunnelStatus) { _, newStatus in
@@ -76,7 +79,7 @@ struct PortRow: View {
                     if showIcon {
                         Image(systemName: (port.enrichment?.category ?? .unknown).symbol)
                             .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(Theme.inkDim)
+                            .foregroundStyle(Theme.secondaryText)
                             .frame(width: 20, height: 28)
                             .accessibilityHidden(true)
                     }
@@ -84,13 +87,13 @@ struct PortRow: View {
                         HStack(spacing: 8) {
                             Text(verbatim: String(port.port))
                                 .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.primaryText)
                                 .monospacedDigit()
                                 .fixedSize()
                             if showProcessName {
                                 Text(verbatim: port.processName)
                                     .font(.system(size: 13, weight: .medium))
-                                    .foregroundStyle(Theme.ink)
+                                    .foregroundStyle(Theme.primaryText)
                             }
                             switch tunnelStatus {
                             case .running: TunnelBadge(label: "Public")
@@ -101,14 +104,14 @@ struct PortRow: View {
                         }
                         Text(verbatim: metadata)
                             .font(.system(size: 11))
-                            .foregroundStyle(Theme.inkDim)
+                            .foregroundStyle(Theme.secondaryText)
                     }
                     .lineLimit(1)
                     .truncationMode(.middle)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(Theme.inkFaint)
+                        .foregroundStyle(Theme.tertiaryText)
                         .rotationEffect(.degrees(isExpanded ? 90 : 0))
                         .accessibilityHidden(true)
                 }
@@ -134,7 +137,7 @@ struct PortRow: View {
                 Pill(
                     icon: Self.tunnelIcon(for: tunnelStatus),
                     title: Self.tunnelPillTitle(for: tunnelStatus),
-                    accent: Theme.cyan,
+                    accent: Theme.positive,
                     action: tunnelTapped
                 )
                 Pill(

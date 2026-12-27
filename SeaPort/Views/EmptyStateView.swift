@@ -21,7 +21,7 @@ struct EmptyStateView: View {
                 Image(systemName: "line.3.horizontal.decrease.circle")
                 Text("All ports are hidden by filters").font(.headline)
                 Text("Review your port range and exclusions in Settings.")
-                    .foregroundStyle(Theme.inkDim)
+                    .foregroundStyle(Theme.secondaryText)
             } else {
                 Image(systemName: "network")
                 Text(store.lastRefreshAt == nil ? "Manual scanning" : "No listening ports")

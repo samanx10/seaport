@@ -20,7 +20,7 @@ private struct HoverFeedback: ViewModifier {
     let radius: CGFloat
     let outset: CGFloat
 
-    private static let fill = Theme.accent.opacity(0.10)
+    private static let fill = Theme.highlight
     private static let edge = Theme.accent.opacity(0.45)
 
     @Environment(\.isEnabled) private var isEnabled

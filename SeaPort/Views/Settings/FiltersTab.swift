@@ -3,7 +3,6 @@ import SwiftUI
 struct FiltersTab: View {
     @Bindable var settings: SettingsStore
 
-    @Environment(\.settingsPalette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var newBlockItem: String = ""
@@ -33,7 +32,7 @@ struct FiltersTab: View {
                 rangeField(value: $settings.minPort, placeholder: "1024")
                     .accessibilityLabel("Minimum port")
                 Text(verbatim: "–")
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(Theme.secondaryText)
                 rangeField(value: $settings.maxPort, placeholder: "65535")
                     .accessibilityLabel("Maximum port")
                 Spacer()
@@ -47,7 +46,7 @@ struct FiltersTab: View {
 
             Text("filters.visibleRange.help")
                 .font(.caption)
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(Theme.secondaryText)
                 .padding(.top, 2)
 
             SettingsDivider().padding(.vertical, 4)
@@ -57,7 +56,7 @@ struct FiltersTab: View {
                     Text("filters.showOnlyRealServers")
                     Text("filters.showOnlyRealServersHelp")
                         .font(.caption)
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
         }
@@ -82,7 +81,7 @@ struct FiltersTab: View {
             if settings.portGroups.isEmpty && !addingCustomGroup {
                 Text("filters.noGroups")
                     .font(.caption)
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(Theme.secondaryText)
                     .padding(.vertical, 4)
             } else {
                 VStack(spacing: 0) {
@@ -109,7 +108,7 @@ struct FiltersTab: View {
                         .font(.callout)
                 }
                 .buttonStyle(.borderless)
-                .foregroundStyle(palette.accent)
+                .foregroundStyle(Theme.accent)
                 .disabled(editingGroupId != nil)
                 .settingsHoverFeedback(outset: 2)
             }
@@ -136,7 +135,7 @@ struct FiltersTab: View {
 
             Text(verbatim: group.portListDescription)
                 .font(.system(.caption, design: .monospaced))
-                .foregroundStyle(palette.accent)
+                .foregroundStyle(Theme.accent)
                 .lineLimit(1)
                 .truncationMode(.tail)
 
@@ -201,7 +200,7 @@ struct FiltersTab: View {
     private func groupIcon(_ group: PortGroup) -> some View {
         Image(systemName: group.presetId != nil ? "pin.square" : "pin.fill")
             .font(.system(size: group.presetId != nil ? 13 : 11))
-            .foregroundStyle(palette.accent)
+            .foregroundStyle(Theme.accent)
             .frame(width: 18)
     }
 
@@ -221,7 +220,7 @@ struct FiltersTab: View {
             HStack {
                 groupHint(editPorts)
                     .font(.caption2)
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(Theme.secondaryText)
                 Spacer()
                 Button("Cancel") { cancelEdit() }
                     .buttonStyle(.borderless)
@@ -249,7 +248,7 @@ struct FiltersTab: View {
             HStack {
                 groupHint(newGroupPorts)
                     .font(.caption2)
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(Theme.secondaryText)
                 Spacer()
                 Button("Cancel") {
                     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.12)) {
@@ -297,7 +296,7 @@ struct FiltersTab: View {
                     .frame(width: 170, alignment: .leading)
                 Text(verbatim: ports)
                     .font(.system(.caption, design: .monospaced))
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(Theme.secondaryText)
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
@@ -317,7 +316,7 @@ struct FiltersTab: View {
             if settings.processBlocklist.isEmpty {
                 Text("No processes hidden.")
                     .font(.caption)
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(Theme.secondaryText)
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(settings.processBlocklist.enumerated()), id: \.element) { idx, name in

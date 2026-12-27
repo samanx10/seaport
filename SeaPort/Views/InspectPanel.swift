@@ -59,10 +59,10 @@ struct InspectPanel: View {
             }
         }
         .padding(12)
-        .background(Theme.bg0.opacity(0.65), in: RoundedRectangle(cornerRadius: 10))
+        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(Theme.line, lineWidth: 1)
+                .strokeBorder(Theme.separator, lineWidth: 1)
         }
         .padding(.horizontal, 14)
         .padding(.bottom, 12)
@@ -78,7 +78,7 @@ struct InspectPanel: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Share publicly")
                     .font(.callout)
-                    .foregroundStyle(Theme.inkDim)
+                    .foregroundStyle(Theme.secondaryText)
 
                 if let tunnel {
                     tunnelStatusView(tunnel)
@@ -184,14 +184,14 @@ struct InspectPanel: View {
                     .foregroundStyle(.tint)
                 Text("tunnel.ngrokAuth.title")
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(Theme.ink)
+                    .foregroundStyle(Theme.primaryText)
                 Spacer()
                 dismissButton
             }
 
             Text("tunnel.ngrokAuth.body")
                 .font(.callout)
-                .foregroundStyle(Theme.inkDim)
+                .foregroundStyle(Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button {
@@ -297,7 +297,7 @@ struct InspectPanel: View {
                         .foregroundStyle(.primary)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Color.primary.opacity(0.07))
+                        .background(Theme.fill)
                         .cornerRadius(3)
                     Button {
                         onCopy(hint.command)
@@ -332,7 +332,7 @@ struct InspectPanel: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Test on phone")
                     .font(.callout)
-                    .foregroundStyle(Theme.inkDim)
+                    .foregroundStyle(Theme.secondaryText)
                 Text(url)
                     .font(.callout.monospaced())
                     .textSelection(.enabled)
@@ -412,7 +412,7 @@ struct InspectPanel: View {
     private func labelColumn(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.callout)
-            .foregroundStyle(Theme.inkDim)
+            .foregroundStyle(Theme.secondaryText)
             .frame(width: 76, alignment: .leading)
     }
 
@@ -445,8 +445,8 @@ struct InspectPanel: View {
 
     private func httpStatusColor(_ status: Int) -> Color {
         switch status {
-        case 200..<300: return Theme.accent
-        case 300..<400: return Theme.cyan
+        case 200..<300: return Theme.positive
+        case 300..<400: return Theme.accent
         case 400..<500: return Theme.warning
         case 500..<600: return Theme.danger
         default: return .primary

@@ -304,7 +304,9 @@ name, ignoring case.
 
 The saved appearance sets the AppKit app appearance. Both the Settings window
 and menu bar popover use the app's effective appearance, which follows macOS
-when System is selected. The shared palette resolves its colors for that appearance.
+when System is selected. `Theme` maps every token to a system color
+(label colors, system fills, separator, the user's accent), so both follow
+light, dark, and Increase Contrast like native menus.
 
 ```swift
 @MainActor @Observable
@@ -334,7 +336,8 @@ State of each active tunnel keyed by port. See §9.
 
 ```
 Views/
-  MenuBarController.swift      // NSStatusItem + NSPopover host (AppKit)
+  MenuBarController.swift      // status item, panel placement and dismissal
+  MenuBarPanel.swift           // borderless glass panel (AppKit)
   Popover/
     PopoverView.swift          // SwiftUI root, 460x600
     PopoverHeader.swift        // title and scan status
@@ -346,7 +349,7 @@ Views/
   PortRow.swift                // single row, hover, actions
   InspectPanel.swift           // inline expanded row content
   HoverFeedback.swift          // popover control highlights and bounds
-  Theme.swift                  // app colors, materials, harbor mark
+  Theme.swift                  // system color tokens, harbor mark
   TunnelBadge.swift
   EmptyStateView.swift
   Settings/
@@ -380,7 +383,12 @@ create rows lazily as they enter the scroll view.
 `settings.badgeMode`. It updates the status item's title when the
 displayed badge changes and skips counting while the badge is hidden.
 
-The popover delegate reports visibility to `PortStore`, which drives the
+The popover content lives in `MenuBarPanel`, a borderless non-activating
+panel that drops down from the status item like a native menu bar extra:
+Liquid Glass (`NSGlassEffectView`) on macOS 26, the `.menu` visual effect
+material before that, no arrow. The frontmost app keeps focus, Esc or a click
+elsewhere closes it, and the status item stays highlighted while it's open.
+`MenuBarController` reports visibility to `PortStore`, which drives the
 scan cadence. Collapse state lives in `PopoverState`, which survives the
 popover content being released. A separate header label tracks the elapsed
 time since the last successful scan, so an unchanged scan doesn't trigger
@@ -491,8 +499,8 @@ The footer gear and `⌘,` open an AppKit `NSWindow` with native window controls
 **General** contains preferences, the shortcut recorder, and launch at login.
 **Filters & Groups** contains the visible port range, pinned and suggested
 groups, and the blocklist. **About** contains the version, update note, and
-project links. The panes share Settings colors and spacing, with the dark colors
-drawn from the popover theme.
+project links. The window uses the standard window background, a material
+sidebar, and system fills for grouped sections.
 
 ---
 
@@ -572,7 +580,7 @@ and `SeaPort/App/AppDelegate.swift`.
 ## 18. Resolved decisions
 
 1. **Bundle identifier.** `com.seaport.app`.
-2. **Default global hotkey.** ⌘⌥P, user-configurable via `KeyboardShortcuts` SPM.
+2. **Default global hotkey.** ⌃⌥⌘P, user-configurable via `KeyboardShortcuts` SPM.
 3. **Update mechanism.** Homebrew Cask. Users run
    `brew upgrade --cask seaport`. No in-app updater, no appcast: the
    tap repo is the source of truth.
