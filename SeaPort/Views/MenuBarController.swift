@@ -144,23 +144,41 @@ final class MenuBarController: NSObject {
 
     private func showContextMenu() {
         let menu = NSMenu()
-        let preferences = NSMenuItem(
-            title: String(localized: "menu.preferences"),
-            action: #selector(AppDelegate.openSettings(_:)),
-            keyEquivalent: ","
-        )
-        preferences.target = nil
-        menu.addItem(preferences)
-        menu.addItem(.separator())
-        menu.addItem(NSMenuItem(
-            title: String(localized: "menu.quitSeaPort"),
-            action: #selector(NSApplication.terminate(_:)),
-            keyEquivalent: "q"
+        menu.addItem(menuItem(
+            "menu.openSeaPort", symbol: "list.bullet.rectangle", action: #selector(openFromMenu),
+            key: "p", modifiers: [.control, .option, .command], target: self
         ))
-        // Attach only for this click so the next left click still opens the popover.
+        menu.addItem(.separator())
+        menu.addItem(menuItem(
+            "menu.preferences", symbol: "gearshape", action: #selector(AppDelegate.openSettings(_:)), key: ","
+        ))
+        menu.addItem(.separator())
+        menu.addItem(menuItem(
+            "menu.quitSeaPort", symbol: "power", action: #selector(NSApplication.terminate(_:)), key: "q"
+        ))
+        // Attach only for this click so the next left click still opens the panel.
         statusItem.menu = menu
         statusItem.button?.performClick(nil)
         statusItem.menu = nil
+    }
+
+    private func menuItem(
+        _ titleKey: String.LocalizationValue,
+        symbol: String,
+        action: Selector,
+        key: String,
+        modifiers: NSEvent.ModifierFlags = .command,
+        target: AnyObject? = nil
+    ) -> NSMenuItem {
+        let item = NSMenuItem(title: String(localized: titleKey), action: action, keyEquivalent: key)
+        item.keyEquivalentModifierMask = modifiers
+        item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+        item.target = target
+        return item
+    }
+
+    @objc private func openFromMenu() {
+        showPanel()
     }
 
     // MARK: - Badge

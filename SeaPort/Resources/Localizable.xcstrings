@@ -992,13 +992,24 @@
         }
       }
     },
+    "menu.openSeaPort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Seaport"
+          }
+        }
+      }
+    },
     "menu.preferences": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preferences…"
+            "value": "Settings…"
           }
         }
       }

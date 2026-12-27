@@ -26,6 +26,7 @@ If macOS says it can't verify the app, go to **System Settings > Privacy & Secur
 Or install with [Homebrew](https://brew.sh):
 
 ```sh
+brew trust samanx10/tap
 brew install --cask samanx10/tap/seaport
 ```
 

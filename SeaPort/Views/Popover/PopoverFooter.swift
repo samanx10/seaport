@@ -32,6 +32,17 @@ struct PopoverFooter: View {
             .keyboardShortcut(",", modifiers: .command)
             .help("menu.preferences")
             .accessibilityLabel(Text("menu.preferences"))
+
+            Button {
+                NSApp.terminate(nil)
+            } label: {
+                FooterIcon(symbol: "power")
+            }
+            .buttonStyle(.plain)
+            .hoverFeedback()
+            .keyboardShortcut("q", modifiers: .command)
+            .help("menu.quitSeaPort")
+            .accessibilityLabel(Text("menu.quitSeaPort"))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)

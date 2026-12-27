@@ -3,6 +3,7 @@
 Users install SeaPort with:
 
 ```sh
+brew trust samanx10/tap
 brew install --cask samanx10/tap/seaport
 ```
 
