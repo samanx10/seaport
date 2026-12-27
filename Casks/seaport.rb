@@ -1,11 +1,13 @@
+# Template for samanx10/homebrew-tap. The release workflow fills in version
+# and sha256 and pushes the result to the tap; don't publish this copy by hand.
 cask "seaport" do
-  version "1.0.0"
+  version "0.0.0"
   sha256 "0000000000000000000000000000000000000000000000000000000000000000"
 
   url "https://github.com/samanx10/seaport/releases/download/v#{version}/SeaPort-#{version}.dmg",
       verified: "github.com/samanx10/seaport/"
   name "SeaPort"
-  desc "Menu bar app for monitoring localhost ports"
+  desc "Menu bar app that shows what's running on your localhost ports"
   homepage "https://seaport.samanp.xyz"
 
   livecheck do
@@ -17,11 +19,17 @@ cask "seaport" do
 
   app "SeaPort.app"
 
+  # Builds aren't notarized yet; without this, Gatekeeper blocks the first launch.
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args: ["-dr", "com.apple.quarantine", "#{appdir}/SeaPort.app"]
+  end
+
+  uninstall quit: "com.seaport.app"
+
   zap trash: [
-    "~/Library/Application Support/SeaPort",
     "~/Library/Caches/com.seaport.app",
     "~/Library/HTTPStorages/com.seaport.app",
     "~/Library/Preferences/com.seaport.app.plist",
-    "~/Library/Saved Application State/com.seaport.app.savedState",
   ]
 end
