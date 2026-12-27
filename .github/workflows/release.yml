@@ -1,0 +1,98 @@
+name: release
+
+# Push a tag like v1.2.0 to build, package, and publish SeaPort.dmg.
+# Builds are ad-hoc signed until the Developer ID secrets below are added:
+#   DEVELOPER_ID_P12           base64 of the "Developer ID Application" .p12
+#   DEVELOPER_ID_P12_PASSWORD  password of that .p12
+#   DEVELOPMENT_TEAM           10-char team ID
+#   NOTARY_API_KEY             base64 of the App Store Connect API key (.p8)
+#   NOTARY_KEY_ID, NOTARY_ISSUER_ID
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
+      NOTARY_API_KEY: ${{ secrets.NOTARY_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Run tests
+        run: swift test
+
+      - name: Install tools
+        run: |
+          brew install xcodegen
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet dmgbuild
+          echo "DMGBUILD=$RUNNER_TEMP/venv/bin/dmgbuild" >> "$GITHUB_ENV"
+
+      - name: Import Developer ID certificate
+        if: env.DEVELOPER_ID_P12 != ''
+        env:
+          P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+          DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          keychain_password="$(openssl rand -hex 16)"
+          echo "$DEVELOPER_ID_P12" | base64 --decode > "$RUNNER_TEMP/developer-id.p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/developer-id.p12" -P "$P12_PASSWORD" -f pkcs12 -k "$keychain" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity="$(security find-identity -v -p codesigning "$keychain" | awk -F'"' '/Developer ID Application/ {print $2; exit}')"
+          echo "CODE_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "DEVELOPMENT_TEAM=$DEVELOPMENT_TEAM" >> "$GITHUB_ENV"
+
+      - name: Prepare notarization key
+        if: env.DEVELOPER_ID_P12 != '' && env.NOTARY_API_KEY != ''
+        env:
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          echo "$NOTARY_API_KEY" | base64 --decode > "$RUNNER_TEMP/notary.p8"
+          {
+            echo "NOTARY_KEY_PATH=$RUNNER_TEMP/notary.p8"
+            echo "NOTARY_KEY_ID=$NOTARY_KEY_ID"
+            echo "NOTARY_ISSUER_ID=$NOTARY_ISSUER_ID"
+          } >> "$GITHUB_ENV"
+
+      - name: Build DMG
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          VERSION="$version" BUILD_NUMBER="${{ github.run_number }}" Scripts/release.sh
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Stable name so the website can link to releases/latest/download/SeaPort.dmg.
+          cp "build/SeaPort-$VERSION.dmg" build/SeaPort.dmg
+          if [[ -n "$DEVELOPER_ID_P12" ]]; then
+            install_note="Download **SeaPort.dmg**, open it, and drag SeaPort to Applications."
+          else
+            install_note=$'Download **SeaPort.dmg**, open it, and drag SeaPort to Applications.\n\nThis build is not notarized yet. On first launch macOS blocks it: open **System Settings > Privacy & Security** and click **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/SeaPort.app`.'
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            build/SeaPort.dmg \
+            "build/SeaPort-$VERSION.dmg" \
+            "build/SeaPort-$VERSION.dmg.sha256" \
+            --title "SeaPort $VERSION" \
+            --notes "$install_note" \
+            --generate-notes \
+            --verify-tag

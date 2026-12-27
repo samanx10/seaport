@@ -1,0 +1,16 @@
+/* TEAM */
+  Project: SeaPort
+  Site:    https://seaport.samanp.xyz
+  Source:  https://github.com/samanx10/seaport
+  License: MIT
+
+/* THANKS */
+  Everyone who's filed an issue, sent a PR, or starred the repo.
+
+/* SITE */
+  Last update:  2026-04-26
+  Language:     English
+  Doctype:      HTML5
+  Standards:    HTML5, CSS3, ES2017+
+  Components:   Hand-rolled. No build step.
+  Software:     Swift, SwiftUI, AppKit (the app itself)

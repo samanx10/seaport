@@ -1,0 +1,25 @@
+/private/tmp/seaport-native-typecheck/SeaPort/App/AppDelegate.swift:50:37: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+ 47 |                 tunnelStore.prune(livePorts: live)
+ 48 |             }
+ 49 |         } onChange: {
+    |                     |- note: 'self' implicitly strongly captured here
+    |                     `- note: add 'self' as a capture list item to silence
+ 50 |             Task { @MainActor [weak self] in
+    |                                     |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                     `- note: explicitly assign the capture list item to silence
+ 51 |                 self?.trackTunnelPruning()
+ 52 |             }
+
+/private/tmp/seaport-native-typecheck/SeaPort/App/AppDelegate.swift:77:37: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+ 74 |                 applyAppearance(settings.appearance)
+ 75 |             }
+ 76 |         } onChange: {
+    |                     |- note: 'self' implicitly strongly captured here
+    |                     `- note: add 'self' as a capture list item to silence
+ 77 |             Task { @MainActor [weak self] in
+    |                                     |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                     `- note: explicitly assign the capture list item to silence
+ 78 |                 self?.trackAppearance()
+ 79 |             }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>

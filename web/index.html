@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seaport | Manage localhost ports from your Mac menu bar</title>
+<meta name="description" content="Free, open-source macOS menu bar app that shows every localhost port: scan, kill, and tunnel in one click. No accounts, no telemetry.">
+<meta name="keywords" content="how to find a port on mac terminal, find port mac terminal, lsof mac terminal, macOS, menu bar, localhost, ports, lsof, tunnel, ngrok, cloudflared, developer tools, open source, EADDRINUSE, port already in use, kill process on port, free ngrok alternative">
+<meta name="author" content="Seaport contributors">
+<meta name="application-name" content="Seaport">
+<meta name="apple-mobile-web-app-title" content="Seaport">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="googlebot" content="index, follow">
+<link rel="canonical" href="https://seaport.samanp.xyz/">
+
+<!-- LLM / AI crawlers: pointer to a plain-text site brief. -->
+<link rel="alternate" type="text/plain" title="LLM-friendly site summary" href="/llms.txt">
+
+<!-- Canonical language -->
+<link rel="alternate" hreflang="en" href="https://seaport.samanp.xyz/">
+<link rel="alternate" hreflang="x-default" href="https://seaport.samanp.xyz/">
+
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seaport">
+<meta property="og:title" content="Seaport | Manage localhost ports from your Mac menu bar">
+<meta property="og:description" content="Free, open-source macOS menu bar app that shows every localhost port: scan, kill, and tunnel in one click.">
+<meta property="og:url" content="https://seaport.samanp.xyz/">
+<meta property="og:image" content="https://seaport.samanp.xyz/assets/landing/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Seaport: a pixel-art harbor with numbered localhost ports.">
+<meta property="og:locale" content="en_US">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Seaport | Manage localhost ports from your Mac menu bar">
+<meta name="twitter:description" content="Free, open-source macOS menu bar app that shows every localhost port: scan, kill, and tunnel in one click.">
+<meta name="twitter:image" content="https://seaport.samanp.xyz/assets/landing/og.png">
+
+<!-- Schema.org , multiple graphs so search and AI crawlers
+     can pick the entity that matches their slot. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://seaport.samanp.xyz/#app",
+      "name": "Seaport",
+      "alternateName": [
+        "Seaport for macOS"
+      ],
+      "operatingSystem": "macOS 14 Sonoma or later",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Menu bar utility",
+      "url": "https://seaport.samanp.xyz/",
+      "downloadUrl": "https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg",
+      "installUrl": "https://github.com/samanx10/seaport/releases/latest",
+      "softwareVersion": "1.1.0",
+      "fileSize": "≈4 MB",
+      "license": "https://github.com/samanx10/seaport/blob/main/LICENSE",
+      "description": "Free, open-source macOS menu bar app that lists every listening localhost port, kills stuck processes with one click, and exposes any port to the public internet via Cloudflare or ngrok tunnels. No accounts, no telemetry.",
+      "featureList": [
+        "Live scan of TCP/UDP/IPv4/IPv6 listening ports every 3 seconds",
+        "One-click process kill (SIGTERM then SIGKILL)",
+        "One-click public tunnel via Cloudflare, ngrok, or custom command",
+        "Search and filter by port, process, or PID",
+        "Keyboard shortcut to open from anywhere",
+        "Native Apple Silicon app"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://seaport.samanp.xyz/#org"
+      },
+      "publisher": {
+        "@id": "https://seaport.samanp.xyz/#org"
+      },
+      "isAccessibleForFree": true,
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://seaport.samanp.xyz/#org",
+      "name": "Seaport",
+      "url": "https://seaport.samanp.xyz/",
+      "logo": "https://seaport.samanp.xyz/assets/apple-touch-icon.png",
+      "sameAs": [
+        "https://github.com/samanx10/seaport",
+        "https://github.com/samanx10"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://seaport.samanp.xyz/#site",
+      "url": "https://seaport.samanp.xyz/",
+      "name": "Seaport",
+      "publisher": {
+        "@id": "https://seaport.samanp.xyz/#org"
+      },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Seaport",
+          "item": "https://seaport.samanp.xyz/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Seaport, exactly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Seaport is a free, open-source macOS menu bar app. It lists every listening localhost port on your machine, shows the process and PID behind each one, lets you kill any process with one click and a confirm, and exposes any local port to the public internet through Cloudflare Tunnel or ngrok. It runs entirely on your machine, with no accounts and no telemetry."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I find a port on Mac Terminal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Terminal (Cmd+Space, then “Terminal”) and run lsof -nP -iTCP:3000 -sTCP:LISTEN, replacing 3000 with the port you want. The PID column tells you which process owns the port. lsof is preinstalled on every macOS version. With Seaport, the same answer is in your menu bar: every port, refreshed every 3 seconds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I kill a process on a port?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "From the command line: kill -9 $(lsof -ti :3000). Seaport does the same from the menu bar. It sends SIGTERM first, so the process can clean up, and escalates to SIGKILL only if it refuses to exit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it really free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. MIT-licensed, no paid tier, no upsell, no telemetry. The full source is on GitHub."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What’s a free alternative to ngrok?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Cloudflare Tunnel (cloudflared) is free. Seaport ships with Cloudflare and ngrok built in: pick a port, press tunnel, and the public URL lands in your clipboard."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work with Docker, Vite, Next.js, Rails…?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Seaport sees processes, not frameworks. Anything that opens a listening socket on macOS shows up: Vite, Next.js, Rails, Django, Express, FastAPI, Postgres, Redis, Docker-mapped host ports, and so on."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why not just use lsof?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use it when you already know the port and you’re already in a terminal. Seaport is the always-visible, searchable, killable, tunnel-able view of everything that’s listening, for the case where you don’t yet know what’s running."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<meta name="theme-color" content="#030621">
+<link rel="preload" href="assets/landing/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/landing/tokens.css">
+<link rel="stylesheet" href="assets/landing/style.css">
+<link rel="stylesheet" href="assets/landing/demo.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header" id="top">
+ <a class="wordmark" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M14 1h2v19H2v-3h2v-3h2v-3h2V8h2V5h2V3h2zM18 6h2v3h2v3h2v3h2v3h2v2H18zM1 22h30v2h-3v3h-3v2H7v-2H4v-3H1z"/></svg>Seaport</a>
+ <nav aria-label="Main"><a href="#demo">Live demo</a><a href="#features">Features</a><a href="#questions">FAQ</a><a href="/blog/">Blog</a></nav>
+ <a class="repo" href="https://github.com/samanx10/seaport"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.500 15.600c.4.100.5-.200.5-.400v-1.400c-2.200.5-2.700-1-2.700-1-.4-.9-.9-1.200-.9-1.200-.7-.5.100-.5.100-.5.8.100 1.200.8 1.200.8.700 1.200 1.900.900 2.300.700.100-.5.300-.9.500-1.100-1.800-.2-3.600-.9-3.600-4 0-.900.300-1.600.800-2.100-.1-.2-.4-1 .1-2.100 0 0 .7-.2 2.200.8a7.500 7.500 0 0 1 4 0c1.500-1 2.200-.8 2.200-.8.400 1.100.200 1.900.100 2.100.5.600.8 1.300.8 2.100 0 3.100-1.900 3.700-3.700 3.900.3.300.6.800.6 1.500v2.200c0 .2.100.5.600.4A8 8 0 0 0 8 .2z"/></svg>GitHub ↗</a>
+</header>
+<main id="main">
+<section class="hero">
+ <div class="sky" aria-hidden="true"></div>
+ <div class="hero-copy">
+  <h1><img src="assets/landing/title.svg" alt="Seaport" width="540" height="140"></h1>
+  <p>Every localhost port, right in your Mac menu bar. <br>Inspect processes, free up ports, and share local servers.</p>
+  <div class="hero-actions">
+   <a class="button" href="https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Download for Mac</a>
+   <button class="copybrew" aria-label="Copy brew command to install Seaport"><span aria-hidden="true">›_</span> Copy brew command</button>
+  </div>
+ </div>
+ <div class="panorama">
+  <img src="assets/landing/harbor.webp" alt="A lighthouse, freighter and cargo cranes in the localhost harbor at dusk" width="1859" height="846" fetchpriority="high">
+  <div class="beam"></div><div class="beacon"></div>
+  <canvas aria-hidden="true" id="tide"></canvas>
+  <button class="berth-pin" data-dock="3000" style="--x:23%;--y:64%" aria-label="Inspect Next.js on port 3000"><span><i></i>:3000</span><b>Next.js</b></button><button class="berth-pin" data-dock="5173" style="--x:50%;--y:55%" aria-label="Inspect Vite on port 5173"><span><i></i>:5173</span><b>Vite</b></button><button class="berth-pin" data-dock="5432" style="--x:77%;--y:63%" aria-label="Inspect Postgres on port 5432"><span><i></i>:5432</span><b>Postgres</b></button>
+ </div>
+ <div class="manifest"><span>v1.1.0 <em>/</em> macOS 14+</span><a href="#demo">Explore the demo ↓</a><button id="motion" type="button"></button></div>
+</section>
+<section id="demo">
+ <div><span class="eyebrow">Interactive demo</span><h2>What’s running<br>on your Mac?</h2><p>Pick a port to see which project owns it. Copy its address or try sharing it through a tunnel.</p>
+ <div class="reading"><strong id="number">:3000</strong><span id="process">Next.js</span></div>
+ <small>Sample processes only. This demo runs in your browser.</small></div>
+     <div class="demo-app" id="pop">
+      <div class="app-titlebar"><span class="app-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M12 22 14 9h4l2 13M12 9h8M14 5h4M11 14h10M4 25c3-3 5 3 8 0s5 3 8 0 5 3 8 0M6 29c3-3 5 3 8 0s5 3 8 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m5 11 5-2m17 2-5-2" stroke="currentColor" stroke-width="1.2"/></svg></span><b>Seaport</b><span class="app-hotkey" dir="ltr">⌘⌥P</span><button id="appearance" class="icon-button" type="button" aria-label="Switch demo to light mode" aria-pressed="false">◐</button></div>
+      <div class="pop-head"><span class="status-dot"></span><span>Listening on localhost</span><span id="popMeta">5 ports</span></div>
+      <label class="pop-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input id="portSearch" type="search" placeholder="Search ports, processes, PIDs…" aria-label="Search demo ports"><kbd dir="ltr">⌘K</kbd></label>
+      <div id="list" class="pop-list"></div>
+      <div class="demo-detail" id="demoDetail"></div>
+      <div class="pop-foot"><span class="status-dot"></span><span>Scanning every 3s</span><button class="foot-btn" id="rescan" type="button" aria-label="Reset and rescan demo ports">↻</button></div>
+    </div>
+
+</section>
+<div class="compatibility"><span>Works with your stack</span><div><span>Next.js</span><span>Vite</span><span>Docker</span><span>PostgreSQL</span><span>Redis</span><span>Python</span><span>Rails</span></div></div>
+<div class="content-sections">
+  <section class="sc inspect-sc" id="inspect" aria-labelledby="h-inspect">
+    <span class="anc" id="features"></span>
+    <div class="txt"><svg class="feature-symbol" aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M2 0h7v1H2zM1 1h2v1H1zM8 1h2v1H8zM0 2h2v7H0zM9 2h2v7H9zM1 9h2v1H1zM2 10h7v1H2zM8 9h3v2H8zM10 11h2v2h-2zM12 13h2v2h-2zM4 3h2v1H4zM3 4h1v2H3z"/></svg><span class="eyebrow">01 / Inspect</span>
+      <h2 id="h-inspect">Identify the process.</h2>
+      <p>Tell two Next.js servers apart by their working directories. Expand a row to see the executable, open files and HTTP status. Open the server in your browser or copy its address.</p>
+    </div>
+    <div class="example">
+      <div class="panel" role="group" aria-label="The inspect panel for port 3000">
+        <div class="row-main"><span class="row-info"><span class="port">3000</span><span class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="var(--p-ink)"/><path d="M5.4 11V5h1.1l4.3 5.900M10.700 5v3.600" fill="none" stroke="var(--p-hi)" stroke-width="1.150"/></svg></span><span class="name" dir="ltr">next dev</span><span class="dim"><bdi class="sep">my-app</bdi><bdi class="sep hide-s">28471</bdi></span></span></div>
+        <dl class="kv">
+          <dt>Directory</dt><dd><bdi dir="ltr">~/dev/my-app</bdi><span class="ib" title="Reveal in Finder"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M1.800 4.200a1 1 0 0 1 1-1h3.100l1.400 1.600h5.900a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2.800a1 1 0 0 1-1-1z"/></svg></span></dd>
+          <dt>Executable</dt><dd><bdi dir="ltr">/opt/homebrew/bin/node</bdi></dd>
+          <dt>Files</dt><dd>38 open</dd>
+          <dt>HTTP</dt><dd class="ok"><bdi dir="ltr">200 · 12ms</bdi></dd>
+          <dt>User</dt><dd><bdi dir="ltr">dev</bdi></dd>
+          <dt>Protocol</dt><dd><bdi dir="ltr">IPv4 + IPv6</bdi></dd>
+          <dt>Process</dt><dd><bdi dir="ltr">node · PID 28471</bdi></dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sc kill-sc" id="kill" aria-labelledby="h-kill">
+    <div class="txt"><svg class="feature-symbol" aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 0h8v2H3zM1 2h3v2H1zM10 2h3v2h-3zM0 4h2v6H0zM12 4h2v6h-2zM1 10h3v2H1zM10 10h3v2h-3zM3 12h8v2H3zM5 5h4v4H5z"/></svg><span class="eyebrow">02 / Stop</span>
+      <h2 id="h-kill">Free up port 3000.</h2>
+      <p>Confirm which process to stop. Seaport sends SIGTERM first so the process can clean up, and only escalates to SIGKILL if it refuses to exit.</p>
+    </div>
+    <div class="example"><div class="signal" id="killShot"><i></i> localhost:3000</div>
+      <div class="panel killdemo" id="killDemo">
+        <div class="row" id="killRow"><div class="row-main"><span class="row-info"><span class="port">3000</span><span class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="var(--p-ink)"/><path d="M5.4 11V5h1.1l4.3 5.900M10.700 5v3.600" fill="none" stroke="var(--p-hi)" stroke-width="1.150"/></svg></span><span class="name" dir="ltr">next dev</span><span class="dim"><bdi class="sep">my-app</bdi><bdi class="sep hide-s">28471</bdi></span></span><div class="pills"><button type="button" class="cancel-kill" id="killCancel" hidden>Cancel</button><button type="button" class="pill kill-p" id="killBtn" aria-label="Kill PID 28471"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.500h10M6.200 4.500V3h3.600v1.500M4.400 4.500l.5 8a1 1 0 0 0 1 .9h4.200a1 1 0 0 0 1-.9l.5-8"/></svg><b>kill</b></button></div></div></div>
+        <div class="pop-banner" id="killSay" role="status" aria-live="polite"></div>
+        <div class="pop-foot"><span class="dot" aria-hidden="true"></span><span class="foot-label" id="killFoot">1 port</span><button type="button" class="again" id="killAgain" hidden>Run next dev again</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sc share-sc" id="share" aria-labelledby="h-share">
+    
+    <div class="txt"><svg class="feature-symbol" aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M0 7h2V5h2V3h2V1h3v2H7v2H5v2h7V5h2v4h-2v2h-2v2H8v2H5v-2h2v-2h2V9H0z"/></svg><span class="eyebrow">03 / Share</span>
+      <h2 id="h-share">Share a public link.</h2>
+      <p>Press tunnel on any port. Seaport runs Cloudflare Tunnel or ngrok for you and copies the public URL to your clipboard. Cloudflare Tunnel is free; ngrok asks for its authtoken once, inside the app.</p>
+    </div>
+    <div class="example">
+      <div class="panel sharedemo" id="shareDemo">
+        <div class="seg" role="group" aria-label="Tunnel provider">
+          <span>Tunnel provider</span>
+          <button type="button" aria-pressed="true" data-prov="cf">Cloudflare</button><button type="button" aria-pressed="false" data-prov="ng">ngrok</button>
+        </div>
+        <div class="sec">
+          <div class="cap">Share publicly</div>
+          <div class="share-body" id="shareBody"></div>
+        </div>
+        <div class="pop-banner" id="shareSay" role="status" aria-live="polite"></div>
+      </div>
+      <p class="fine">Try a simulated tunnel here. If cloudflared isn’t installed yet, Seaport copies the install command for you.</p>
+    </div>
+  </section>
+
+  <section class="sc phone-sc" id="phone" aria-labelledby="h-phone">
+    <div class="txt"><svg class="feature-symbol" aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 0h8v1h1v14h-1v1H3v-1H2V1h1zm1 2v10h6V2zM6 13v1h2v-1z"/></svg><span class="eyebrow">04 / Test</span>
+      <h2 id="h-phone">Test on your phone.</h2>
+      <p>Every port also gets an address on your local network and a QR code. Point your phone’s camera at it and the page opens over Wi-Fi, with both devices on the same network and no tunnel involved.</p>
+    </div>
+    <div class="example">
+      <div class="panel">
+        <div class="sec lan">
+          <div>
+            <div class="cap">Test on phone</div>
+            <div class="url" dir="ltr"><span>http://192.168.1.20</span><wbr><span>:3000</span></div>
+            <button class="lk" type="button" id="copyLan"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="5.500" y="5.500" width="8" height="8" rx="1.500"/><path d="M10.500 3.500v-.5a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v6.500a1 1 0 0 0 1 1h.5"/></svg><span>Copy URL</span></button>
+          </div>
+          <span class="qr" role="img" aria-label="QR code for http://192.168.1.20:3000, an example address"><svg viewBox="-2 -2 29 29" shape-rendering="crispEdges"><path fill="#000" d="M0 0h7v1h-7zM9 0h1v1h-1zM12 0h2v1h-2zM16 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM13 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h2v1h-2zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h2v1h-2zM12 3h5v1h-5zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h4v1h-4zM14 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h4v1h-4zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM8 8h4v1h-4zM13 8h1v1h-1zM15 8h4v1h-4zM21 8h3v1h-3zM0 9h6v1h-6zM10 9h4v1h-4zM15 9h3v1h-3zM20 9h4v1h-4zM0 10h1v1h-1zM3 10h2v1h-2zM6 10h2v1h-2zM11 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM18 10h2v1h-2zM21 10h1v1h-1zM23 10h2v1h-2zM1 11h2v1h-2zM7 11h1v1h-1zM10 11h1v1h-1zM15 11h2v1h-2zM20 11h2v1h-2zM24 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM6 12h2v1h-2zM9 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM16 12h3v1h-3zM24 12h1v1h-1zM0 13h3v1h-3zM8 13h1v1h-1zM10 13h1v1h-1zM14 13h2v1h-2zM23 13h1v1h-1zM0 14h1v1h-1zM4 14h10v1h-10zM15 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM23 14h2v1h-2zM0 15h1v1h-1zM5 15h1v1h-1zM7 15h5v1h-5zM16 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM0 16h1v1h-1zM2 16h7v1h-7zM10 16h4v1h-4zM16 16h5v1h-5zM22 16h1v1h-1zM8 17h3v1h-3zM12 17h1v1h-1zM14 17h3v1h-3zM20 17h1v1h-1zM22 17h1v1h-1zM0 18h7v1h-7zM10 18h5v1h-5zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h2v1h-2zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM10 20h1v1h-1zM12 20h2v1h-2zM15 20h8v1h-8zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM12 21h1v1h-1zM18 21h2v1h-2zM21 21h1v1h-1zM23 21h2v1h-2zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM9 22h2v1h-2zM12 22h1v1h-1zM17 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM15 23h2v1h-2zM18 23h3v1h-3zM24 23h1v1h-1zM0 24h7v1h-7zM8 24h2v1h-2zM11 24h1v1h-1zM14 24h3v1h-3zM18 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1z"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="sc small-sc" id="more" aria-labelledby="h-more">
+    <span class="eyebrow">Preferences</span>
+    <h2 id="h-more">Make it yours.</h2>
+    <ul class="small">
+      <li>
+        <div class="mini"><span class="chip on"><bdi>Next.js</bdi> <em dir="ltr">3000, 3001</em></span><span class="chip on"><bdi>Vite</bdi> <em dir="ltr">5173, 5174</em></span><span class="chip"><bdi>Frontend</bdi> <em dir="ltr">8000-8999</em></span></div>
+        <h3>Pinned groups</h3>
+        <p>Pin a preset such as Next.js, Vite or Postgres, or define your own ports and ranges. Pinned ports always show.</p>
+      </li>
+      <li>
+        <div class="mini secs"><span><bdi>Dev servers</bdi> <em>2</em></span><span><bdi>Databases</bdi> <em>3</em></span><span><bdi>Runtimes</bdi> <em>1</em></span></div>
+        <h3>Sections</h3>
+        <p>Dev servers, databases, runtimes, app helpers and system services, each collapsible. Or switch to a flat list.</p>
+      </li>
+      <li>
+        <div class="mini keys" dir="ltr"><kbd>⌘</kbd><kbd>⌥</kbd><kbd>P</kbd></div>
+        <h3>A global hotkey</h3>
+        <p>⌘⌥P opens the list from anywhere. You can change the shortcut in Settings.</p>
+      </li>
+      <li>
+        <button type="button" class="mini duo" id="duo" aria-pressed="false" title="Switch the sample between light and dark"><span class="dot"></span><span>Listening on localhost</span></button>
+        <h3>Light and dark</h3>
+        <p>Follows the system appearance, or stays on the one you pick. Press the sample to flip it.</p>
+      </li>
+      <li>
+        <div class="mini login"><span>Launch at login</span><button type="button" class="sw" id="sw" role="switch" aria-checked="true" aria-label="Launch at login"><i></i></button></div>
+        <h3>There when you log in</h3>
+        <p>Starts with your Mac if you want it to, and rescans every 1, 3 or 10 seconds, or only when you ask.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="sc free-sc" id="open" aria-labelledby="h-open">
+    <h2 id="h-open">Free forever. MIT. <span>No accounts, no telemetry, no upsell.</span></h2>
+    <div class="cols">
+      <p>Seaport is built in the open. Everything runs on your machine, and nothing leaves it unless you tunnel it.</p>
+      <p>Star it on GitHub, file an issue or send a pull request. The whole app is a few thousand lines of Swift.</p>
+    </div>
+    <a class="gh" href="https://github.com/samanx10/seaport">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.500 15.600c.4.100.5-.200.5-.400v-1.400c-2.200.5-2.700-1-2.700-1-.4-.9-.9-1.200-.9-1.200-.7-.5.100-.5.100-.5.8.100 1.200.8 1.200.8.700 1.200 1.900.900 2.300.700.100-.5.300-.9.500-1.100-1.800-.2-3.600-.9-3.600-4 0-.900.300-1.600.800-2.100-.1-.2-.4-1 .1-2.100 0 0 .7-.2 2.200.8a7.500 7.500 0 0 1 4 0c1.500-1 2.200-.8 2.200-.8.400 1.100.200 1.900.100 2.100.5.600.8 1.300.8 2.100 0 3.100-1.900 3.700-3.700 3.900.3.300.6.800.6 1.500v2.200c0 .2.100.5.600.4A8 8 0 0 0 8 .2z"/></svg>
+      <span>Read the source on GitHub</span>
+    </a>
+  </section>
+
+  <section class="sc faq-sc" id="questions" aria-labelledby="h-faq">
+    <h2 id="h-faq">Questions, answered.</h2>
+    <div class="faq" id="faq">
+      <div class="q">
+        <h3><button type="button" aria-expanded="false" aria-controls="a0" id="q0"><span>What is Seaport, exactly?</span><i aria-hidden="true"></i></button></h3>
+        <div class="a" id="a0" role="region" aria-labelledby="q0"><div><p>Seaport is a free, open-source macOS menu bar app. It lists every listening localhost port on your machine, shows the process and PID behind each one, lets you kill any process with one click and a confirm, and exposes any local port to the public internet through Cloudflare Tunnel or ngrok. It runs entirely on your machine, with no accounts and no telemetry.</p></div></div>
+      </div>
+      <div class="q">
+        <h3><button type="button" aria-expanded="false" aria-controls="a1" id="q1"><span>How do I find a port on Mac Terminal?</span><i aria-hidden="true"></i></button></h3>
+        <div class="a" id="a1" role="region" aria-labelledby="q1"><div><p>Open Terminal (Cmd+Space, then “Terminal”) and run <code dir="ltr">lsof -nP -iTCP:3000 -sTCP:LISTEN</code>, replacing 3000 with the port you want. The PID column tells you which process owns the port. <code dir="ltr">lsof</code> is preinstalled on every macOS version. With Seaport, the same answer is in your menu bar: every port, refreshed every 3 seconds.</p></div></div>
+      </div>
+      <div class="q">
+        <h3><button type="button" aria-expanded="false" aria-controls="a2" id="q2"><span>How do I kill a process on a port?</span><i aria-hidden="true"></i></button></h3>
+        <div class="a" id="a2" role="region" aria-labelledby="q2"><div><p>From the command line: <code dir="ltr">kill -9 $(lsof -ti :3000)</code>. Seaport does the same from the menu bar. It sends SIGTERM first, so the process can clean up, and escalates to SIGKILL only if it refuses to exit.</p></div></div>
+      </div>
+      <div class="q">
+        <h3><button type="button" aria-expanded="false" aria-controls="a3" id="q3"><span>Is it really free?</span><i aria-hidden="true"></i></button></h3>
+        <div class="a" id="a3" role="region" aria-labelledby="q3"><div><p>Yes. MIT-licensed, no paid tier, no upsell, no telemetry. The full source is on GitHub.</p></div></div>
+      </div>
+      <div class="q">
+        <h3><button type="button" aria-expanded="false" aria-controls="a4" id="q4"><span>What’s a free alternative to ngrok?</span><i aria-hidden="true"></i></button></h3>
+        <div class="a" id="a4" role="region" aria-labelledby="q4"><div><p>Cloudflare Tunnel (<code dir="ltr">cloudflared</code>) is free. Seaport ships with Cloudflare and ngrok built in: pick a port, press tunnel, and the public URL lands in your clipboard.</p></div></div>
+      </div>
+      <div class="q">
+        <h3><button type="button" aria-expanded="false" aria-controls="a5" id="q5"><span>Does it work with Docker, Vite, Next.js, Rails…?</span><i aria-hidden="true"></i></button></h3>
+        <div class="a" id="a5" role="region" aria-labelledby="q5"><div><p>Yes. Seaport sees processes, not frameworks. Anything that opens a listening socket on macOS shows up: Vite, Next.js, Rails, Django, Express, FastAPI, Postgres, Redis, Docker-mapped host ports, and so on.</p></div></div>
+      </div>
+      <div class="q">
+        <h3><button type="button" aria-expanded="false" aria-controls="a6" id="q6"><span>Why not just use lsof?</span><i aria-hidden="true"></i></button></h3>
+        <div class="a" id="a6" role="region" aria-labelledby="q6"><div><p>Use it when you already know the port and you’re already in a terminal. Seaport is the always-visible, searchable, killable, tunnel-able view of everything that’s listening, for the case where you don’t yet know what’s running.</p></div></div>
+      </div>
+      <p class="fine">Longer reads on <a href="/blog/">the Seaport blog</a>.</p>
+    </div>
+  </section>
+
+  <section class="sc dl-sc" id="download" aria-labelledby="h-dl">
+    <span class="eyebrow">Seaport for macOS</span>
+    <div class="txt">
+      <h2 id="h-dl">Get Seaport for Mac.</h2>
+      <p>Install with Homebrew or take the signed .dmg. Seaport lives in the menu bar: click the icon or press ⌘⌥P.</p>
+      <div class="get">
+        <div class="tape">
+          <code dir="ltr">brew install --cask samanx10/tap/seaport</code>
+          <button type="button" class="copybrew" aria-label="Copy the Homebrew command">Copy</button>
+        </div>
+        <a class="dl" href="https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0 4-4m-4 4-4-4M4 17h12"/></svg>
+          <span>Download the .dmg</span>
+        </a>
+      </div>
+      <ul class="facts">
+        <li>Version 1.1.0</li><li>macOS 14 or later</li><li>Apple Silicon</li><li>Free, MIT licence</li>
+      </ul>
+    </div>
+  </section>
+
+
+</div>
+</main>
+<footer class="foot"><a class="wordmark" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M14 1h2v19H2v-3h2v-3h2v-3h2V8h2V5h2V3h2zM18 6h2v3h2v3h2v3h2v3h2v2H18zM1 22h30v2h-3v3h-3v2H7v-2H4v-3H1z"/></svg>Seaport</a><p>Free and open source.</p><nav aria-label="Footer"><a href="https://github.com/samanx10/seaport">GitHub ↗</a><a href="/blog/">Blog</a><a href="https://github.com/samanx10/seaport/issues">Report an issue</a><a href="https://github.com/samanx10/seaport/blob/main/LICENSE">MIT</a></nav></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/landing/strings.js"></script>
+<script src="assets/landing/tide.js"></script>
+<script src="assets/landing/app.js"></script>
+<script src="assets/landing/page.js?v=2" defer></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+.demo-app {
+  --panel: #101b27;
+  --label: #f4f8ff;
+  --secondary: #b0c0cf;
+  --edge: #ffffff1a;
+  --wash: #ffffff0a;
+  --select: #65d5ff21;
+  --highlight: #82ddff;
+  --positive: #78ebc2;
+  --signal: #ffcc88;
+  container: popover / inline-size;
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: var(--label);
+  letter-spacing: normal;
+  text-align: left;
+  overflow: hidden;
+  border-radius: 21px;
+  border: 1px solid var(--edge);
+  background: linear-gradient(150deg, var(--wash), transparent 60%), var(--panel);
+  box-shadow: inset 0 1px 0 var(--edge), 0 4px 12px #020a111a, 0 22px 55px -13px #0006;
+  transition: background-color .24s, color .24s;
+}
+.demo-app.light {
+  --panel: #f1f6fb;
+  --label: #122234;
+  --secondary: #455d71;
+  --edge: #08244324;
+  --wash: #0b3a5c0a;
+  --select: #017aa21a;
+  --highlight: #005988;
+  --positive: #006d51;
+  --signal: #954800;
+  color-scheme: light;
+  color: var(--label);
+}
+.demo-app button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--secondary);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  transition: color .16s, background .16s, transform .16s;
+}
+.demo-app button:focus-visible { outline: 2px solid var(--highlight); outline-offset: -2px }
+.demo-app button:hover { background: var(--edge); color: var(--label) }
+.demo-app button:active { transform: scale(.95) }
+.demo-app .app-titlebar, .demo-app .pop-head, .demo-app .pop-foot, .demo-app .pop-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  color: var(--secondary);
+}
+.demo-app .app-titlebar { padding: 12px 14px 8px 20px }
+.demo-app .app-titlebar b { color: var(--label); font-size: 16px; letter-spacing: -.45px; font-weight: 630 }
+.demo-app .app-mark svg { width: 26px; height: 26px; color: var(--highlight) }
+.demo-app .app-hotkey { margin-left: auto; font: 12px system-ui; color: var(--secondary) }
+.demo-app .pop-head {
+  padding: 8px 20px 4px;
+  font-size: 12px;
+}
+.demo-app #popMeta { margin-left: auto; color: var(--secondary); font: inherit }
+.demo-app .status-dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: var(--positive);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--positive) 40%, transparent);
+}
+.demo-app .pop-search {
+  margin: 8px 14px 10px;
+  background: var(--wash);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 0 12px;
+  transition: box-shadow .18s;
+}
+.demo-app .pop-search:focus-within { box-shadow: 0 0 0 2px var(--highlight) }
+.demo-app .pop-search input {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 37px;
+  background: none;
+  color: var(--label);
+  outline: none;
+  border: 0;
+  padding: 0;
+}
+.demo-app .pop-search input::placeholder { color: var(--secondary) }
+.demo-app .pop-search svg { width: 15px; height: 15px; flex-shrink: 0 }
+.demo-app kbd { color: var(--secondary); font: 11px system-ui; padding: 1px 5px; border: 1px solid var(--edge); border-radius: 5px }
+.demo-app .pop-list { margin: 0 9px; min-height: 220px }
+.demo-app .demo-row {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  height: 44px;
+  margin: 0;
+  border: 0;
+  border-radius: 10px;
+  transition: background-color .16s;
+}
+.demo-app .demo-row:hover { background: var(--wash) }
+.demo-app .demo-row.selected { background: var(--select) }
+.demo-app .demo-select {
+  flex: 1;
+  width: auto;
+  height: 100%;
+  display: flex;
+  min-width: 0;
+  text-align: left;
+  padding: 0 8px;
+  gap: 10px;
+  color: var(--label);
+  font-size: 13px;
+}
+.demo-app .demo-select:hover { background: transparent }
+.demo-app .demo-select:active { transform: scale(.985) }
+.demo-app .process-glyph { width: 18px; display: grid; place-items: center; color: var(--highlight) }
+.demo-app [data-icon=bolt] { color: var(--signal) }
+.demo-app [data-icon=layers], .demo-app [data-icon=leaf] { color: var(--positive) }
+.demo-app .demo-process { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13px system-ui }
+.demo-app .demo-port { min-width: 44px; font: 600 14px var(--mono); color: var(--highlight) }
+.demo-app .demo-pid { margin-left: auto; color: var(--secondary); font: 12px var(--mono) }
+.demo-app .row-share[aria-pressed=true] { color: var(--signal) }
+.demo-app .row-copy[data-copied] { color: var(--positive) }
+.demo-app .empty-result { display: grid; justify-items: center; padding-top: 68px; gap: 12px; color: var(--secondary) }
+.demo-app .empty-result button { width: auto; padding: 0 12px; background: var(--select); color: var(--highlight) }
+.demo-app .demo-detail { margin: 6px 20px 0; padding: 10px 0; border-top: 1px solid var(--edge); color: var(--secondary); font: 12px/22px system-ui; min-height: 87px }
+.demo-app .demo-detail div { display: flex; gap: 10px; justify-content: space-between; align-items: baseline }
+.demo-app .demo-detail span { flex-shrink: 0 }
+.demo-app .demo-detail b { color: var(--label); font: 12px/1.5 var(--mono); text-align: right; overflow-wrap: anywhere }
+.demo-app .demo-detail .ok { color: var(--positive) }
+.demo-app .pop-foot { padding: 4px 13px 5px 20px; border-top: 1px solid var(--edge); background: var(--wash); font: 12px system-ui }
+.demo-app .foot-btn { margin-left: auto }
+.demo-app .foot-btn svg { transition: transform .4s }
+.demo-app .foot-btn:hover svg { transform: rotate(150deg) }
+@container popover (max-width: 360px) {
+  .demo-app .demo-pid, .demo-app .app-hotkey, .demo-app kbd { display: none }
+  .demo-app .app-titlebar b { margin-right: auto }
+  .demo-app .demo-select { padding: 0 3px; gap: 6px }
+  .demo-app .demo-detail { margin-inline: 14px }
+  .demo-app .demo-detail b { font-size: 11px }
+}
+@container popover (max-width: 282px) {
+  .demo-app .process-glyph { display: none }
+  .demo-app .pop-head { padding-inline: 12px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-app .demo-row.selected .process-glyph,
+  .demo-app .row-copy[data-copied] svg { animation: demo-enter .28s ease-out }
+  @keyframes demo-enter { from { opacity: .6; transform: scale(.75) } 65% { transform: scale(1.13) } }
+}
