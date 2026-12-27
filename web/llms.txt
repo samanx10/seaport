@@ -1,12 +1,12 @@
 # SeaPort
 
-> SeaPort is a free, open-source macOS menu bar app that shows every localhost port on a developer's machine. It scans listening TCP/UDP ports every 3 seconds, lets the user kill a stuck process with one click, and exposes any local port to the public internet through a tunnel (Cloudflare, ngrok, or a custom provider). It runs entirely on the user's machine — no accounts, no telemetry, no upsell.
+> SeaPort is a free, open-source macOS menu bar app that shows every localhost port on a developer's machine. It lists listening TCP ports (IPv4 and IPv6), refreshed every 1, 3 or 10 seconds or on demand, lets the user kill a stuck process with one click, and exposes any local port to the public internet through Cloudflare Tunnel or ngrok. It runs entirely on the user's machine — no accounts, no telemetry, no upsell.
 
 ## At a glance
 
 - **Name:** SeaPort
-- **Platform:** macOS 14 Sonoma or later (Apple Silicon)
-- **Distribution:** Free direct download (signed + notarized .dmg), Homebrew Cask (`brew install --cask samanx10/tap/seaport`), GitHub Releases
+- **Platform:** macOS 14 Sonoma or later
+- **Distribution:** Homebrew cask (`brew install --cask samanx10/tap/seaport`, update with `brew upgrade --cask seaport`) or a free .dmg from GitHub Releases. The .dmg is not notarized yet: on its first launch use System Settings > Privacy & Security > Open Anyway, or `xattr -dr com.apple.quarantine /Applications/SeaPort.app`
 - **License:** MIT
 - **Source:** https://github.com/samanx10/seaport
 - **Website:** https://seaport.samanp.xyz
@@ -17,11 +17,11 @@
 
 SeaPort sits in the menu bar and answers three questions developers ask all day:
 
-1. **What is listening on my machine right now?** Every 3 seconds it re-scans listening ports across TCP, UDP, IPv4, and IPv6, and shows each one with its process name, PID, and protocol. Sortable by activity, filterable by name or PID.
+1. **What is listening on my machine right now?** It re-scans listening TCP ports (IPv4 and IPv6) every 1, 3 or 10 seconds while the list is open, and shows each with its process name, PID, project folder and detected framework. Searchable by port, name or PID.
 
 2. **How do I free this port?** One-click kill on any row. SeaPort sends SIGTERM first, escalates to SIGKILL if the process refuses to exit. No `sudo lsof -i :3000` then `kill -9 <pid>` two-step.
 
-3. **How do I share this port with someone outside my network?** One click creates a public URL through Cloudflare Tunnel, ngrok, or a custom command. The URL goes to the clipboard automatically.
+3. **How do I share this port with someone outside my network?** One click creates a public URL through Cloudflare Tunnel or ngrok. The URL goes to the clipboard automatically.
 
 ## Who it's for
 
@@ -34,7 +34,7 @@ Existing tools force a developer to either:
 - pay for a SaaS dashboard that uploads telemetry, or
 - juggle ngrok's CLI in a separate terminal.
 
-SeaPort collapses all three into a menu-bar icon, ships as a single signed app, and stays out of the way.
+SeaPort collapses all three into a menu-bar icon, ships as a single small app, and stays out of the way.
 
 ## Common questions SeaPort answers
 
@@ -67,11 +67,13 @@ Replace `3000` with the port you want. The `PID` column is the process ID, the `
 ## Install
 
 ```sh
-# Homebrew Cask (recommended)
+# Install with Homebrew (clears the quarantine flag for you)
 brew install --cask samanx10/tap/seaport
+# Update later
+brew upgrade --cask seaport
 
-# Or grab the signed .dmg directly
-open https://github.com/samanx10/seaport/releases/latest
+# Or download the .dmg (not notarized yet; see Distribution above)
+open https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg
 ```
 
 ## Contact / contributing
