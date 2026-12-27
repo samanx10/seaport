@@ -6,7 +6,7 @@
 
 - **Name:** SeaPort
 - **Platform:** macOS 14 Sonoma or later
-- **Distribution:** Homebrew cask (`brew install --cask samanx10/tap/seaport`, update with `brew upgrade --cask seaport`) or a free .dmg from GitHub Releases. The .dmg is not notarized yet: on its first launch use System Settings > Privacy & Security > Open Anyway, or `xattr -dr com.apple.quarantine /Applications/SeaPort.app`
+- **Distribution:** Homebrew cask (`brew trust samanx10/tap && brew install --cask samanx10/tap/seaport`, update with `brew upgrade --cask seaport`) or a free .dmg from GitHub Releases. The .dmg is not notarized yet: on its first launch use System Settings > Privacy & Security > Open Anyway, or `xattr -dr com.apple.quarantine /Applications/SeaPort.app`
 - **License:** MIT
 - **Source:** https://github.com/samanx10/seaport
 - **Website:** https://seaport.samanp.xyz
@@ -68,6 +68,7 @@ Replace `3000` with the port you want. The `PID` column is the process ID, the `
 
 ```sh
 # Install with Homebrew (clears the quarantine flag for you)
+brew trust samanx10/tap
 brew install --cask samanx10/tap/seaport
 # Update later
 brew upgrade --cask seaport

@@ -73,7 +73,7 @@ npx esbuild entry.js --bundle --format=esm --minify --legal-comments=inline --ou
 The site must only claim what the shipped build does. As of v1.2.0:
 
 - The .dmg is not notarized, so the first open needs Open Anyway. The page says so.
-- Homebrew: `brew install --cask samanx10/tap/seaport`, updates with `brew upgrade --cask seaport`. The cask
+- Homebrew: `brew trust samanx10/tap && brew install --cask samanx10/tap/seaport`, updates with `brew upgrade --cask seaport`. The cask
   clears the quarantine flag, so Homebrew installs skip Open Anyway. The release workflow pushes the cask to
   `samanx10/homebrew-tap`.
 - TCP only, no UDP. Tunnels are cloudflared and ngrok only.

@@ -4,8 +4,7 @@ cask "seaport" do
   version "0.0.0"
   sha256 "0000000000000000000000000000000000000000000000000000000000000000"
 
-  url "https://github.com/samanx10/seaport/releases/download/v#{version}/SeaPort-#{version}.dmg",
-      verified: "github.com/samanx10/seaport/"
+  url "https://github.com/samanx10/seaport/releases/download/v#{version}/SeaPort-#{version}.dmg"
   name "SeaPort"
   desc "Menu bar app that shows what's running on your localhost ports"
   homepage "https://seaport.samanp.xyz"
@@ -15,14 +14,13 @@ cask "seaport" do
     strategy :github_latest
   end
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "SeaPort.app"
 
   # Builds aren't notarized yet; without this, Gatekeeper blocks the first launch.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/SeaPort.app"]
+  postflight_steps do
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/SeaPort.app"], must_succeed: false
   end
 
   uninstall quit: "com.seaport.app"

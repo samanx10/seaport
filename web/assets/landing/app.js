@@ -150,7 +150,7 @@
     event.currentTarget.setAttribute('aria-pressed', String(light));
     event.currentTarget.setAttribute('aria-label', `Switch demo to ${light ? 'dark' : 'light'} mode`);
   });
-  document.querySelectorAll('.copybrew').forEach(button => button.addEventListener('click', () => copy('brew install --cask samanx10/tap/seaport', button)));
+  document.querySelectorAll('.copybrew').forEach(button => button.addEventListener('click', () => copy('brew trust samanx10/tap && brew install --cask samanx10/tap/seaport', button)));
   addEventListener('keydown', event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !event.target.closest('input,textarea,[contenteditable=true]')) {
       event.preventDefault();
