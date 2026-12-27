@@ -97,6 +97,13 @@ echo "==> Building DMG"
 "$DMGBUILD" -s Scripts/dmg-settings.py -D app="$APP" -D background=Scripts/dmg-background.png \
     "SeaPort" "$DMG"
 
+# Packaging must not touch the signed bundle (e.g. Finder metadata breaks the seal).
+MOUNT=$(hdiutil attach -nobrowse -readonly -noautoopen "$DMG" | awk -F'\t' '/\/Volumes\// {print $3; exit}')
+VERIFIED=0
+codesign --verify --deep --strict "$MOUNT/SeaPort.app" && VERIFIED=1
+hdiutil detach "$MOUNT" -quiet
+[[ "$VERIFIED" == 1 ]] || { echo "error: SeaPort.app inside the DMG fails signature verification" >&2; exit 1; }
+
 if [[ "$IDENTITY" != "-" ]]; then
     codesign --force --sign "$IDENTITY" --timestamp "$DMG"
 fi
