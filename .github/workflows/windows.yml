@@ -1,0 +1,30 @@
+name: Windows app
+
+on:
+  push:
+    paths:
+      - "Windows/**"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "Windows/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore Windows/SeaPort.Windows.sln
+      - name: Build
+        run: dotnet build Windows/SeaPort.Windows.sln --no-restore -c Release -p:Platform=x64
+      - name: Test
+        run: dotnet test Windows/tests/SeaPort.Windows.Core.Tests/SeaPort.Windows.Core.Tests.csproj --no-build -c Release -p:Platform=x64

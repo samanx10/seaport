@@ -6,7 +6,9 @@
 
 See what's running on your Mac's ports, right from the menu bar.
 
-[**Download for Mac**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg) · [Website](https://seaport.samanp.xyz)
+Current release: **v1.3.1**.
+
+[**Download for Mac**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg) · [**Download for Windows**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort-Windows-x64.exe) · [Website](https://seaport.samanp.xyz)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/popover-dark.png" />
@@ -31,6 +33,10 @@ brew install --cask samanx10/tap/seaport
 ```
 
 Works on macOS 14 or later.
+
+## Windows
+
+Download [**SeaPort for Windows**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort-Windows-x64.exe). It runs on Windows 10 version 1809 or later and Windows 11. SeaPort stays in the notification area beside the clock. See [Windows build and feature notes](Windows/README.md).
 
 ## What it does
 

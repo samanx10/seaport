@@ -1,6 +1,6 @@
 name: release
 
-# Push a tag like v1.2.0 to build, package, and publish SeaPort.dmg.
+# Push a tag like v1.3.1 to build, package, and publish SeaPort for macOS and Windows.
 # Builds are ad-hoc signed until the Developer ID secrets below are added:
 #   DEVELOPER_ID_P12           base64 of the "Developer ID Application" .p12
 #   DEVELOPER_ID_P12_PASSWORD  password of that .p12
@@ -122,3 +122,34 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Casks/seaport.rb
           git diff --cached --quiet || { git commit -m "seaport $VERSION" && git push; }
+
+  windows:
+    name: Build and attach the Windows app
+    # Runs after the macOS job has created the GitHub release, then adds the .exe to it.
+    needs: release
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Test
+        run: dotnet test Windows/tests/SeaPort.Windows.Core.Tests/SeaPort.Windows.Core.Tests.csproj -c Release -p:Platform=x64
+      - name: Publish single-file exe
+        shell: pwsh
+        run: |
+          $version = "$env:GITHUB_REF_NAME".TrimStart("v")
+          # Unpackaged and self-contained: one .exe that runs without installing .NET or the Windows App SDK.
+          dotnet publish Windows/src/SeaPort.Windows/SeaPort.Windows.csproj -c Release -r win-x64 `
+            -p:Platform=x64 -p:Version=$version -p:WindowsPackageType=None `
+            -p:WindowsAppSDKSelfContained=true -p:SelfContained=true -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+          Copy-Item publish/SeaPort.Windows.exe "SeaPort-Windows-x64.exe"
+          $hash = (Get-FileHash "SeaPort-Windows-x64.exe" -Algorithm SHA256).Hash.ToLower()
+          "$hash  SeaPort-Windows-x64.exe" | Out-File -Encoding ascii "SeaPort-Windows-x64.exe.sha256"
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$env:GITHUB_REF_NAME" SeaPort-Windows-x64.exe SeaPort-Windows-x64.exe.sha256 --clobber

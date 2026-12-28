@@ -70,13 +70,14 @@ npx esbuild entry.js --bundle --format=esm --minify --legal-comments=inline --ou
 
 ## Honesty rules
 
-The site must only claim what the shipped build does. As of v1.2.0:
+The site must only claim what the shipped build does. As of v1.3.1:
 
 - The .dmg is not notarized, so the first open needs Open Anyway. The page says so.
 - Homebrew: `brew trust samanx10/tap && brew install --cask samanx10/tap/seaport`, updates with `brew upgrade --cask seaport`. The cask
   clears the quarantine flag, so Homebrew installs skip Open Anyway. The release workflow pushes the cask to
   `samanx10/homebrew-tap`.
-- TCP only, no UDP. Tunnels are cloudflared and ngrok only.
+- macOS scans listening TCP ports. Windows scans TCP and UDP endpoints. Both support cloudflared and ngrok tunnels.
+- The Windows x64 release is a self-contained, unsigned single-file `.exe`. SmartScreen may warn on first launch.
 - The global shortcut is ⌃⌥⌘P (it was ⌥⌘P before 1.2.0).
 - Stopping a process shows no banner in the real app. Copy shows "Copied localhost:PORT". The sim matches.
 
