@@ -1,438 +1,83 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seaport | Every localhost port, from your Mac menu bar</title>
-<meta name="description" content="Free, open-source macOS menu bar app that lists every listening localhost port with the process and project behind it. Stop what you don't need, share the rest. No accounts, no telemetry.">
-<meta name="keywords" content="find port mac terminal, lsof mac, what is running on port 3000, EADDRINUSE, port already in use mac, kill process on port mac, macOS menu bar, localhost, cloudflare tunnel, ngrok alternative, open source">
-<meta name="author" content="Seaport contributors">
-<meta name="application-name" content="Seaport">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<link rel="canonical" href="https://seaport.samanp.xyz/">
-<link rel="alternate" type="text/plain" title="LLM-friendly site summary" href="/llms.txt">
-<link rel="icon" type="image/svg+xml" href="assets/site/favicon.svg">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="theme-color" content="#eaf8f3">
-
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Seaport">
-<meta property="og:title" content="Seaport: see what's running under your menu bar">
-<meta property="og:description" content="Every localhost port on your Mac, with the process and project behind it. Stop it, share it, or open it on your phone. Free and open source.">
-<meta property="og:url" content="https://seaport.samanp.xyz/">
-<meta property="og:image" content="https://seaport.samanp.xyz/assets/site/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Seaport: a macOS menu bar at the waterline, with the list of running ports below it.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Seaport: see what's running under your menu bar">
-<meta name="twitter:description" content="Every localhost port on your Mac, with the process and project behind it. Free and open source.">
-<meta name="twitter:image" content="https://seaport.samanp.xyz/assets/site/og.png">
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://seaport.samanp.xyz/#app",
-      "name": "Seaport",
-      "operatingSystem": "macOS 14 Sonoma or later; Windows 10 (1809) or 11, x64",
-      "applicationCategory": "DeveloperApplication",
-      "applicationSubCategory": "Menu bar utility",
-      "url": "https://seaport.samanp.xyz/",
-      "downloadUrl": "https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg",
-      "installUrl": "https://github.com/samanx10/seaport/releases/latest",
-      "softwareVersion": "1.3.1",
-      "fileSize": "2.8 MB",
-      "license": "https://github.com/samanx10/seaport/blob/main/LICENSE",
-      "description": "Free, open-source macOS menu bar app that lists every listening localhost TCP port with its process and project, stops processes with a confirm, and shares any port through Cloudflare Tunnel or ngrok. No accounts, no telemetry.",
-      "featureList": [
-        "Live list of listening TCP ports (IPv4 and IPv6), refreshed every 1, 3 or 10 seconds, or on demand",
-        "Process, PID, project folder and framework for each port",
-        "Stop a process with a confirm: SIGTERM first, SIGKILL only if it refuses",
-        "Public link through Cloudflare Tunnel or ngrok, copied to the clipboard",
-        "LAN address and QR code for testing on a phone",
-        "Search by port, process or PID; global keyboard shortcut"
-      ],
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "isAccessibleForFree": true,
-      "inLanguage": "en"
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://seaport.samanp.xyz/#site",
-      "url": "https://seaport.samanp.xyz/",
-      "name": "Seaport",
-      "inLanguage": "en"
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        { "@type": "Question", "name": "How do I find what's running on a port on a Mac?",
-          "acceptedAnswer": { "@type": "Answer", "text": "In Terminal, run lsof -nP -iTCP:3000 -sTCP:LISTEN and replace 3000 with your port. The PID column is the process. Seaport shows the same thing for every port at once in the menu bar, with the project folder next to each process." } },
-        { "@type": "Question", "name": "How do I free a port that's already in use?",
-          "acceptedAnswer": { "@type": "Answer", "text": "From the command line: kill $(lsof -ti :3000). In Seaport, press stop on the row and confirm. It sends SIGTERM first so the process can clean up, and escalates to SIGKILL only if it refuses to exit." } },
-        { "@type": "Question", "name": "Is Seaport really free?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is MIT licensed, with no paid tier, no account and no telemetry. The source is on GitHub." } },
-        { "@type": "Question", "name": "Why does macOS block Seaport the first time I open it?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The current build is not notarized by Apple yet. If you installed the .dmg, open System Settings, Privacy & Security, and click Open Anyway, or run xattr -dr com.apple.quarantine /Applications/SeaPort.app. The Homebrew cask (brew install --cask samanx10/tap/seaport) clears this for you." } },
-        { "@type": "Question", "name": "Does Seaport work on Windows?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. SeaPort-Windows-x64.exe runs on Windows 10 (1809) or 11, x64, with no install. Click the tray icon to see every listening TCP and UDP port with its process, filter, open, copy, inspect, stop it, or share it through cloudflared or ngrok. It isn't code-signed yet, so SmartScreen may ask you to click More info, then Run anyway." } },
-        { "@type": "Question", "name": "Is there a free alternative to ngrok?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Cloudflare Tunnel (cloudflared) gives free public links. Seaport can run either cloudflared or ngrok for any port and copies the public URL to your clipboard." } },
-        { "@type": "Question", "name": "Does it work with Docker, Vite, Next.js and Rails?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Seaport reads listening sockets, so anything that listens on a TCP port shows up, including Docker's published host ports. It also recognises common frameworks such as Next.js, Vite, Astro, Django and Rails and labels them." } }
-      ]
-    }
-  ]
-}
-</script>
-
-<link rel="preload" href="assets/site/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/site/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site/site.css">
-<link rel="stylesheet" href="assets/site/sim.css">
-<link rel="modulepreload" href="assets/site/vendor/three.seaport.min.js">
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-
-<svg class="defs" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="mark" viewBox="0 0 32 32"><path d="M5 12c3.5-2.6 6.5 2.6 11 0s7.5 2.6 11 0M5 18c3.5-2.6 6.5 2.6 11 0s7.5 2.6 11 0M5 24c3.5-2.6 6.5 2.6 11 0s7.5 2.6 11 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="6" r="1.8" fill="currentColor"/></symbol>
-    <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></symbol>
-    <symbol id="i-dl" viewBox="0 0 20 20"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-qr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/></g><g fill="currentColor"><rect x="14" y="14" width="2.5" height="2.5"/><rect x="18" y="14" width="2.5" height="2.5"/><rect x="16" y="16.5" width="2.5" height="2.5"/><rect x="14" y="18.5" width="2.5" height="2.5"/><rect x="18" y="18.5" width="2.5" height="2.5"/><rect x="5.6" y="5.6" width="1.8" height="1.8"/><rect x="16.6" y="5.6" width="1.8" height="1.8"/><rect x="5.6" y="16.6" width="1.8" height="1.8"/></g></symbol>
-    <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></g></symbol>
-    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M8.5 3h7l-.9 6 3 3.2v1.4H12.8V20l-.8 1.5-.8-1.5v-6.4H5.4v-1.4l3-3.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-    <symbol id="i-sec" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m4 6.5 1.5 1.5L7 6.5M10 7h10M4 12.5l1.5 1.5L7 12.5M10 13h10M10 18h10"/></g></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/></g><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
-    <symbol id="i-power" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3.5v7"/><path d="M7.2 6.6a7 7 0 1 0 9.6 0"/></g></symbol>
-  </defs>
-</svg>
-
-<aside class="gauge" aria-hidden="true">
-  <div class="gauge-track"><div class="gauge-fill" id="gaugeFill"></div></div>
-  <div class="gauge-read"><span class="gauge-num" id="gaugeNum">:0</span><span class="gauge-zone" id="gaugeZone">Surface</span></div>
-</aside>
-
-<header class="site-header">
-  <a class="brand" href="#top" aria-label="Seaport home"><svg><use href="#mark"/></svg><span>Seaport</span></a>
-  <nav aria-label="Main">
-    <a href="#try">Try it</a>
-    <a href="#lsof">vs lsof</a>
-    <a href="#faq">FAQ</a>
-    <a href="/blog/">Blog</a>
-    <a class="nav-gh" href="https://github.com/samanx10/seaport"><svg><use href="#i-gh"/></svg><span>GitHub</span></a>
-  </nav>
-</header>
-
-<main id="main">
-
-<!-- ============ THE DIVE: 3D sea, one buoy per port ============ -->
-<section class="dive" id="top" data-depth="0" data-zone="Surface">
-  <div class="stage" id="stage" data-under="0">
-    <canvas id="sea" aria-label="A 3D sea at the surface, with six buoys. Each buoy carries a port number: 3000, 5173, 5432, 8000, 6379 and 4321." role="img"></canvas>
-    <div class="nogl" aria-hidden="true"></div>
-
-    <div class="copy-surface" id="copySurface">
-      <p class="kicker">Port monitoring for local development</p>
-      <h1>Find what’s using your ports.</h1>
-      <p class="lede">See which process owns each local port. Open it, stop it, or share it from your Mac menu bar or Windows tray.</p>
-      <div class="platform-picker" role="group" aria-label="Choose your platform">
-        <button class="platform-choice" type="button" data-platform="mac" aria-pressed="true">Mac</button>
-        <button class="platform-choice" type="button" data-platform="windows" aria-pressed="false">Windows</button>
-      </div>
-      <div class="platform-download" aria-live="polite" aria-atomic="true">
-        <a class="btn btn-coral" id="platformDownload" href="https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg">
-          <svg aria-hidden="true"><use href="#i-dl"/></svg>
-          <span id="platformDownloadLabel">Download SeaPort for Mac</span>
-        </a>
-        <p class="platform-specs" id="platformSpecs">macOS 14 or later · 2.8 MB · v1.3.1</p>
-        <p class="platform-note" id="platformNoteMac">Not notarized yet. <a href="#first-launch">See first-launch steps</a>.</p>
-        <p class="platform-note" id="platformNoteWindows" hidden>One self-contained x64 app. It is unsigned, so SmartScreen may warn on first run.</p>
-      </div>
-      <a class="hero-demo" href="#try">Try the interactive demo</a>
-    </div>
-
-    <div class="copy-under" id="copyUnder">
-      <h2>Here’s what’s running <em>underneath.</em></h2>
-      <p>Every buoy up there is a port. Down here are the processes holding them.</p>
-    </div>
-
-    <p class="dive-hint" id="diveHint"><span class="hint-dot"></span>Hover a buoy, click to stop it · scroll to dive</p>
-    <div class="buoy-tip" id="buoyTip" aria-hidden="true"></div>
-    <div class="buoy-keys" role="group" aria-label="Stop a sample port">
-      <button type="button" data-buoy="3000">Stop :3000</button><button type="button" data-buoy="5173">Stop :5173</button><button type="button" data-buoy="5432">Stop :5432</button><button type="button" data-buoy="8000">Stop :8000</button><button type="button" data-buoy="6379">Stop :6379</button><button type="button" data-buoy="4321">Stop :4321</button>
-    </div>
-  </div>
-</section>
-
-<!-- ============ TRY IT: the app, rebuilt for the browser ============ -->
-<section class="try" id="try" data-depth="1024" data-zone="Sunlit zone" data-ink="light">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="depth-tag">:1024 · sunlit zone</p>
-      <h2>Use it like it’s <em>on your Mac.</em></h2>
-      <p>This is Seaport rebuilt in your browser, with sample processes. Click the waves in the menu bar, or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>P</kbd>.</p>
-    </div>
-  </div>
-
-  <div class="mac-wrap">
-    <div class="mac" id="mac">
-      <div class="mb">
-        <span class="mb-left">
-          <svg class="mb-apple" viewBox="0 0 14 17" aria-hidden="true"><path fill="currentColor" d="M11.6 9c0-2 1.6-2.9 1.7-3-1-1.3-2.4-1.5-2.9-1.5-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7C3.5 4.5 2.2 5.3 1.5 6.6 0 9.2 1.1 13 2.6 15.1c.7 1 1.5 2.2 2.6 2.1 1-.1 1.4-.7 2.7-.7s1.6.7 2.7.6c1.1 0 1.8-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4 0 0-2.6-1-2.6-3.7M9.6 3c.5-.7.9-1.6.8-2.5-.8 0-1.7.5-2.3 1.2-.5.6-.9 1.5-.8 2.4.9.1 1.7-.4 2.3-1.1"/></svg>
-          <b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span><span class="mb-x">Window</span><span class="mb-x">Help</span>
-        </span>
-        <span class="mb-right">
-          <button class="mb-sp" id="mbSeaport" type="button" aria-label="Seaport" aria-expanded="false" aria-haspopup="dialog">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0M3 11.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0M3 15.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <span class="mb-badge count" id="mbBadge">7</span>
-            <span class="coach" aria-hidden="true">Click me</span>
-          </button>
-          <svg class="mb-ic" viewBox="0 0 20 16" aria-hidden="true"><path d="M10 13.5 12 11a3 3 0 0 0-4 0zM5.3 8.6a6.6 6.6 0 0 1 9.4 0l-1.3 1.5a4.6 4.6 0 0 0-6.8 0zM2.2 5.6a11 11 0 0 1 15.6 0l-1.3 1.5a9 9 0 0 0-13 0z" fill="currentColor"/></svg>
-          <svg class="mb-ic mb-x" viewBox="0 0 26 14" aria-hidden="true"><rect x=".7" y=".7" width="21" height="12.6" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".5"/><rect x="2.5" y="2.5" width="14" height="9" rx="2" fill="currentColor"/><path d="M23.5 5v4c.9-.3 1.3-1 1.3-2s-.4-1.7-1.3-2" fill="currentColor" opacity=".5"/></svg>
-          <span class="mb-clock" id="mbClock">Mon 9:41</span>
-        </span>
-      </div>
-
-      <div class="desk" id="desk">
-        <!-- Terminal -->
-        <div class="win win-term" id="winTerm" style="left:4%;top:36px">
-          <div class="win-bar"><span class="tlights"><i></i><i></i><i></i></span><span class="win-title">storefront-v2 — npm run dev — 80×24</span></div>
-          <pre class="term" id="termBody" aria-live="polite"></pre>
-          <div class="term-foot">
-            <p id="termHint">Port 3000 is taken. Open Seaport to find out by what.</p>
-            <button type="button" class="term-run" id="termRun" hidden>Run <code>npm run dev</code> again</button>
-          </div>
-        </div>
-
-        <!-- Browser -->
-        <div class="win win-browser" id="winBrowser" hidden style="left:22%;top:80px">
-          <div class="win-bar"><span class="tlights"><button type="button" data-close aria-label="Close window"></button><i></i><i></i></span><span class="br-tab" id="brTab">localhost</span><span class="br-url" id="brUrl">localhost:3000</span></div>
-          <div class="br-body" id="brBody"></div>
-        </div>
-
-        <!-- Settings -->
-        <div class="win win-settings" id="winSettings" hidden style="left:14%;top:50px">
-          <div class="win-bar"><span class="tlights"><button type="button" data-close aria-label="Close Settings"></button><i></i><i></i></span><span class="win-title">Seaport Settings</span></div>
-          <div class="set">
-            <div class="set-side" role="tablist" aria-label="Settings">
-              <button type="button" role="tab" data-pane="general" aria-selected="true">General</button>
-              <button type="button" role="tab" data-pane="filters" aria-selected="false">Filters &amp; Groups</button>
-              <button type="button" role="tab" data-pane="about" aria-selected="false">About</button>
-            </div>
-            <div class="set-main">
-              <div class="set-pane" id="pane-general">
-                <div class="set-group">
-                  <label class="set-row"><span>Refresh</span><select data-set="refresh"><option value="s1">Every 1 second</option><option value="s3">Every 3 seconds</option><option value="s10">Every 10 seconds</option><option value="manual">Manual only</option></select></label>
-                  <label class="set-row"><span>Appearance</span><select data-set="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-                  <label class="set-row"><span>Menu bar badge</span><select data-set="badge"><option value="count">Count</option><option value="dot">Dot</option><option value="hidden">Hidden</option></select></label>
-                  <label class="set-row"><span>Row display</span><select data-set="rowDisplay"><option value="both">Icon + label</option><option value="iconOnly">Icon only</option><option value="labelOnly">Label only</option></select></label>
-                  <label class="set-row"><span>Tunnel provider</span><select data-set="provider"><option value="auto">Auto (first installed)</option><option value="cloudflared">Cloudflare Tunnel</option><option value="ngrok">ngrok</option></select></label>
-                </div>
-                <p class="set-h">Shortcut</p>
-                <div class="set-group"><div class="set-row"><span>Toggle popover</span><kbd class="set-key">⌃⌥⌘P</kbd></div></div>
-                <p class="set-h">Launch</p>
-                <div class="set-group"><label class="set-row"><span>Launch Seaport at login</span><input type="checkbox" class="switch" data-set="launch" checked></label></div>
-              </div>
-              <div class="set-pane" id="pane-filters" hidden>
-                <p class="set-h">Real servers</p>
-                <div class="set-group"><label class="set-row"><span>Show only dev servers, databases, and runtimes</span><input type="checkbox" class="switch" data-set="onlyReal" checked></label></div>
-                <p class="set-note">Hide macOS app helpers (Adobe, Slack, Notion…) and background system services. Turn it off to see what’s on 5000 and 7000.</p>
-                <p class="set-h">Pinned groups</p>
-                <p class="set-note">Pin a preset from the pin button at the bottom of the list. Pinned ports always show, at the top.</p>
-              </div>
-              <div class="set-pane" id="pane-about" hidden>
-                <div class="set-about"><span class="set-icon"><svg viewBox="0 0 20 20"><path d="M3 7.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0M3 11.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0M3 15.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><b>Seaport</b><span>Version 1.3.1</span><span>Free and open source, MIT</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- The Seaport panel -->
-        <div class="sp" id="sp" hidden role="dialog" aria-label="Seaport" data-theme="light">
-          <div class="sp-head">
-            <span class="sp-mark"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0M3 11.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0M3 15.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-            <span class="sp-titles"><b>Seaport</b><small>Listening on localhost</small></span>
-            <span class="sp-meta-top" id="spMeta">7 ports · scanned just now</span>
-          </div>
-          <label class="sp-search">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m10.4 10.4 3.4 3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-            <input id="spSearch" type="text" placeholder="Search ports, processes, PIDs…" aria-label="Search ports, processes, PIDs" autocomplete="off" spellcheck="false">
-            <button type="button" id="spClear" hidden aria-label="Clear search"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="m5.8 5.8 4.4 4.4m0-4.4-4.4 4.4" stroke="var(--sp-bg-solid)" stroke-width="1.4" stroke-linecap="round"/></svg></button>
-            <kbd>⌘K</kbd>
-          </label>
-          <div class="sp-list" id="spList"></div>
-          <div class="sp-div"></div>
-          <div class="sp-foot" id="spFoot"></div>
-          <div class="sp-banner" id="spBanner" role="status" aria-live="polite"></div>
-        </div>
-
-        <!-- Stop confirmation -->
-        <div class="mac-alert" id="macAlert" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertTitle" aria-describedby="alertMsg" data-theme="light">
-          <span class="al-icon"><svg viewBox="0 0 20 20"><path d="M3 7.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0M3 11.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0M3 15.5c2-1.6 3.5 1.6 7 0s5 1.6 7 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-          <b id="alertTitle">Stop this process?</b>
-          <p id="alertMsg"></p>
-          <div class="al-btns"><button type="button" id="alertCancel">Cancel</button><button type="button" id="alertStop" class="destructive">Stop process</button></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="wrap sim-under">
-    <div class="tasks">
-      <p class="tasks-h">Things to try <span id="taskCount">0 of 6</span></p>
-      <ol>
-        <li data-task="open">Open Seaport from the menu bar</li>
-        <li data-task="free3000">Find what holds :3000 and stop it</li>
-        <li data-task="inspect">Click a row to inspect it</li>
-        <li data-task="share">Share a port with a public link</li>
-        <li data-task="pin">Pin a group from the pin button</li>
-        <li data-task="dark">Switch to dark in Settings</li>
-      </ol>
-    </div>
-    <div class="sim-note">
-      <p>Everything here is a sample. Nothing on your computer is touched, and the tunnel links are made up. The real app reads your Mac’s ports and runs cloudflared or ngrok for you.</p>
-      <button type="button" class="link-btn" id="simReset">Reset the sample</button>
-    </div>
-  </div>
-</section>
-
-<!-- ============ TWILIGHT: vs lsof ============ -->
-<section class="twilight" id="lsof" data-depth="8080" data-zone="Twilight zone" data-ink="light">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="depth-tag">:8080 · twilight zone</p>
-      <h2>You could do all of this <em>with five commands.</em></h2>
-      <p>They still work. Seaport just puts them one click apart and remembers the flags.</p>
-    </div>
-    <div class="compare" role="table" aria-label="Terminal commands compared with Seaport">
-      <div class="cmp-row cmp-h" role="row"><span role="columnheader">Task</span><span role="columnheader">In Terminal</span><span role="columnheader">In Seaport</span></div>
-      <div class="cmp-row" role="row"><span role="rowheader">What’s on :3000?</span><code role="cell">lsof -nP -iTCP:3000 -sTCP:LISTEN</code><span role="cell">Open the menu. It’s listed.</span></div>
-      <div class="cmp-row" role="row"><span role="rowheader">Which project is that?</span><code role="cell">lsof -a -p 48211 -d cwd</code><span role="cell">Shown on the row.</span></div>
-      <div class="cmp-row" role="row"><span role="rowheader">Stop it</span><code role="cell">kill $(lsof -ti :3000)</code><span role="cell">Stop, confirm. SIGKILL only if it won’t quit.</span></div>
-      <div class="cmp-row" role="row"><span role="rowheader">Share it publicly</span><code role="cell">cloudflared tunnel --url localhost:3000</code><span role="cell">Share. The URL is on your clipboard.</span></div>
-      <div class="cmp-row" role="row"><span role="rowheader">Open it on your phone</span><code role="cell">ipconfig getifaddr en0</code><span role="cell">Scan the QR code.</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ MIDNIGHT ============ -->
-<section class="midnight" data-depth="27017" data-zone="Midnight zone" data-ink="light">
-  <canvas class="jelly" id="jelly" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="mid-copy">
-      <p class="depth-tag">:27017 · midnight zone</p>
-      <h2>Quiet down here. <em>Easy on your battery.</em></h2>
-      <ul class="lights">
-        <li><b>No <code>lsof</code> subprocess.</b> Ports are read in-process from the kernel.</li>
-        <li><b>Full speed only while the list is open.</b> Every 1, 3 or 10 seconds, or only when you ask.</li>
-        <li><b>Every 15 s in the background,</b> and not at all when the badge is hidden.</li>
-        <li><b>Stops while your display sleeps.</b></li>
-      </ul>
-    </div>
-    <ul class="aboard">
-      <li><span class="glow"><svg><use href="#i-qr"/></svg></span><h3>Test on your phone</h3><p>Every port gets a LAN address and a QR code. Same Wi-Fi, no tunnel.</p></li>
-      <li><span class="glow"><svg><use href="#i-key"/></svg></span><h3>A global shortcut</h3><p><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>P</kbd> opens the list from anywhere. Change it in Settings.</p></li>
-      <li><span class="glow"><svg><use href="#i-pin"/></svg></span><h3>Pinned groups</h3><p>Next.js, Vite, Postgres, Supabase and 30 more presets, or your own ports and ranges.</p></li>
-      <li><span class="glow"><svg><use href="#i-sec"/></svg></span><h3>Sections or a flat list</h3><p>Dev servers, databases, runtimes, app helpers and system services, each collapsible.</p></li>
-      <li><span class="glow"><svg><use href="#i-moon"/></svg></span><h3>Native light and dark</h3><p>System colours and the menu material, so it looks like the rest of your menu bar.</p></li>
-      <li><span class="glow"><svg><use href="#i-power"/></svg></span><h3>Opens at login</h3><p>If you want it to. A count, a dot or nothing on the icon.</p></li>
-    </ul>
-  </div>
-</section>
-
-<!-- ============ ABYSS ============ -->
-<section class="abyss" id="faq" data-depth="49152" data-zone="The abyss" data-ink="light">
-  <div class="wrap abyss-grid">
-    <div class="open">
-      <p class="depth-tag">:49152 · the abyss</p>
-      <h2>Free, MIT, and <em>nothing leaves your Mac</em> unless you share it.</h2>
-      <p>No account, no telemetry, no paid tier. About 5,800 lines of Swift you can read in an afternoon.</p>
-      <a class="btn btn-ghost" href="https://github.com/samanx10/seaport"><svg><use href="#i-gh"/></svg>Read the source</a>
-    </div>
-    <div class="faq">
-      <h2 class="faq-title">Questions</h2>
-      <details><summary>How do I find what’s running on a port on a Mac?</summary><p>In Terminal, run <code>lsof -nP -iTCP:3000 -sTCP:LISTEN</code> and replace 3000 with your port. The PID column is the process. Seaport shows the same thing for every port at once, with the project folder next to each process.</p></details>
-      <details><summary>How do I free a port that’s already in use?</summary><p>From the command line: <code>kill $(lsof -ti :3000)</code>. In Seaport, press stop on the row and confirm. It sends SIGTERM first so the process can clean up, and escalates to SIGKILL only if it refuses to exit.</p></details>
-      <details><summary>Is it really free?</summary><p>Yes. MIT licensed, with no paid tier, no account and no telemetry. The source is on GitHub.</p></details>
-      <details><summary>Why does macOS block it the first time?</summary><p>The current build isn’t notarized by Apple yet. If you installed the .dmg, see <a href="#first-launch">first launch</a> below for the one-time fix. The Homebrew cask (<code>brew install --cask samanx10/tap/seaport</code>) clears this for you.</p></details>
-      <details><summary>Does Seaport work on Windows?</summary><p>Yes. Choose Windows in the download switcher at the top of this page. The x64 app runs on Windows 10 (1809) or 11 and needs no installer. It isn’t code-signed yet, so SmartScreen may ask you to click More info, then Run anyway.</p></details>
-      <details><summary>Is there a free alternative to ngrok?</summary><p>Cloudflare Tunnel (<code>cloudflared</code>) gives free public links. Seaport runs either cloudflared or ngrok for any port and copies the URL. If cloudflared isn’t installed, it copies the install command for you.</p></details>
-      <details><summary>Does it work with Docker, Vite, Next.js, Rails…?</summary><p>Yes. Seaport reads listening sockets, so anything listening on a TCP port shows up, including Docker’s published host ports. Common frameworks such as Next.js, Vite, Astro, Django and Rails get a label.</p></details>
-      <p class="fine">Longer reads on <a href="/blog/">the blog</a>.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SEABED ============ -->
-<section class="seabed" id="download" data-depth="65535" data-zone="Seabed" data-ink="light">
-  <div class="wrap seabed-inner">
-    <p class="depth-tag">:65535 · the seabed</p>
-    <h2>Bring your ports back into view.</h2>
-    <div class="lure-wrap">
-      <svg class="angler" viewBox="0 0 640 400" aria-hidden="true">
-        <defs>
-          <radialGradient id="lureGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(600 46) scale(260)"><stop offset="0" stop-color="#ffb08f" stop-opacity=".35"/><stop offset="1" stop-color="#ffb08f" stop-opacity="0"/></radialGradient>
-          <linearGradient id="fishLit" x1="640" y1="0" x2="200" y2="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a2a33"/><stop offset=".45" stop-color="#0c1a24"/><stop offset="1" stop-color="#040b12"/></linearGradient>
-        </defs>
-        <circle cx="600" cy="46" r="260" fill="url(#lureGlow)"/>
-        <path class="angler-tail" d="M96 238 18 300l14-86-14-84 82 74z" fill="url(#fishLit)"/>
-        <path d="M92 214c18-62 96-116 214-122 96-5 178 26 236 76l-6 8 18 3-80 32 2 6 72 18-8 8c-52 48-142 78-238 74-110-4-186-46-210-103z" fill="url(#fishLit)"/>
-        <path d="M470 172l8 14 8-15 9 15 8-16 9 15 8-15 8 14M478 222l8-13 8 14 8-14 9 13 8-14 8 13" fill="none" stroke="#d9cfc3" stroke-width="2.4" stroke-linejoin="round" opacity=".75"/>
-        <circle cx="452" cy="140" r="10" fill="#0a1218"/><circle cx="455" cy="137" r="3" fill="#cfe9e6"/>
-        <path d="M250 260c20 40 70 66 120 70-40-20-70-46-78-74z" fill="#06121b"/>
-        <path class="angler-stalk" d="M360 96C380 20 470-6 596 40" fill="none" stroke="#25333c" stroke-width="5" stroke-linecap="round"/>
-        <circle class="angler-lure" cx="600" cy="46" r="13" fill="#ffd2bd"/>
-      </svg>
-      <a class="btn btn-ghost btn-big" href="#top">Choose Mac or Windows</a>
-    </div>
-    <div class="brew">
-      <p>Prefer Homebrew on macOS?</p>
-      <div class="tape"><code id="brewInstall">brew trust samanx10/tap &amp;&amp; brew install --cask samanx10/tap/seaport</code><button type="button" class="copy" data-copy="brewInstall">Copy</button></div>
-      <p class="brew-up">Update later with <code>brew upgrade --cask seaport</code>.</p>
-    </div>
-    <ul class="facts"><li>macOS 14 or later</li><li>Windows 10 or 11</li><li>Free, MIT</li></ul>
-
-    <div class="first" id="first-launch">
-      <h3>First launch</h3>
-      <p>Installed with Homebrew? Skip this: the cask clears the block for you. The .dmg build isn’t notarized by Apple yet, so macOS blocks its first open. Open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>. Or run:</p>
-      <div class="tape"><code id="xattr">xattr -dr com.apple.quarantine /Applications/SeaPort.app</code><button type="button" class="copy" data-copy="xattr">Copy</button></div>
-    </div>
-  </div>
-  <div class="floor" aria-hidden="true">
-    <svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice">
-      <g class="kelp" fill="none" stroke-linecap="round">
-        <path class="k k1" d="M90 260C70 200 120 150 95 90S110 20 100 -10" stroke="#0b3a33" stroke-width="12"/>
-        <path class="k k2" d="M130 260C150 210 110 170 135 120s-20-70 5-110" stroke="#0e463c" stroke-width="9"/>
-        <path class="k k3" d="M1290 260c-25-50 20-90-5-140s15-70 0-120" stroke="#0b3a33" stroke-width="12"/>
-        <path class="k k1" d="M1340 260c20-60-25-90 0-150s-15-60 5-100" stroke="#0e463c" stroke-width="9"/>
-        <path class="k k2" d="M1380 260c-15-40 15-70 0-110" stroke="#0b3a33" stroke-width="8"/>
-      </g>
-      <path d="M0 190c90-30 180-40 260-20s150 50 260 30 170-70 300-60 190 60 320 50 190-40 300-20v90H0z" fill="#041626"/>
-      <path d="M0 225c120-25 220-20 330 0s200 25 320 5 240-35 380-20 250 30 410 10v40H0z" fill="#01060e"/>
-    </svg>
-  </div>
-</section>
-</main>
-
-<footer class="foot">
-  <div class="wrap foot-inner">
-    <a class="brand" href="#top"><svg><use href="#mark"/></svg><span>Seaport</span></a>
-    <nav aria-label="Footer"><a href="https://github.com/samanx10/seaport">GitHub</a><a href="/blog/">Blog</a><a href="https://github.com/samanx10/seaport/issues">Report an issue</a><a href="https://github.com/samanx10/seaport/blob/main/LICENSE">MIT licence</a></nav>
-    <button type="button" class="surface-btn" id="surface">Back to the surface ↑</button>
-  </div>
-</footer>
-
-<div class="bubbles" aria-hidden="true" id="bubbles"></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/site/vendor/qrcode.js" defer></script>
-<script src="assets/site/site.js" defer></script>
-<script src="assets/site/sim.js" defer></script>
-<script src="assets/site/deep.js" defer></script>
-<script type="module" src="assets/site/hero3d.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111210" />
+    <meta name="author" content="Seaport contributors" />
+    <meta name="application-name" content="Seaport" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="keywords" content="local port monitor, port already in use, what is running on port 3000, macOS menu bar, Windows tray, localhost, open source" />
+    <meta name="description" content="See every local port, the process behind it, and what to do next. A small native port monitor for macOS and Windows. Free and open source." />
+    <link rel="canonical" href="https://seaport.samanp.xyz/" />
+    <link rel="alternate" type="text/plain" title="LLM-friendly site summary" href="/llms.txt" />
+    <link rel="icon" type="image/svg+xml" href="/assets/site/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Seaport" />
+    <meta property="og:title" content="Seaport | Know what's listening" />
+    <meta property="og:description" content="See every local port and the process behind it. Find it, open it, or stop it safely on macOS and Windows." />
+    <meta property="og:url" content="https://seaport.samanp.xyz/" />
+    <meta property="og:image" content="https://seaport.samanp.xyz/assets/site/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Seaport lists local ports with their processes and project details." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Seaport | Know what's listening" />
+    <meta name="twitter:description" content="See every local port and the process behind it. Find it, open it, or stop it safely on macOS and Windows." />
+    <meta name="twitter:image" content="https://seaport.samanp.xyz/assets/site/og.png" />
+    <title>Seaport | Know what's listening</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://seaport.samanp.xyz/#app",
+            "name": "Seaport",
+            "applicationCategory": "DeveloperApplication",
+            "applicationSubCategory": "Local port monitor",
+            "operatingSystem": ["macOS 14 or later", "Windows 10 (1809+) or Windows 11, x64"],
+            "url": "https://seaport.samanp.xyz/",
+            "downloadUrl": "https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg",
+            "installUrl": "https://github.com/samanx10/seaport/releases/latest",
+            "softwareVersion": "1.3.1",
+            "license": "https://github.com/samanx10/seaport/blob/main/LICENSE",
+            "description": "Free, open-source native utility for listing local listening ports, identifying their processes, and opening, stopping, or sharing services from the menu bar or Windows system tray.",
+            "featureList": [
+              "Local port and process information",
+              "Process and project details",
+              "Confirm before stopping a process",
+              "Cloudflare Tunnel and ngrok support",
+              "LAN address and QR code for phone testing",
+              "Search, pinned groups, and global shortcut"
+            ],
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "isAccessibleForFree": true,
+            "inLanguage": "en"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://seaport.samanp.xyz/#faq",
+            "mainEntity": [
+              {"@type": "Question", "name": "What does Seaport show?", "acceptedAnswer": {"@type": "Answer", "text": "Every listening local port with its process, PID, project folder and framework when available. On Windows, Seaport also lists UDP endpoints."}},
+              {"@type": "Question", "name": "Can I stop a process from Seaport?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Seaport asks before stopping it, sends SIGTERM first on macOS, and only escalates to SIGKILL if the process will not quit."}},
+              {"@type": "Question", "name": "Can I share a local port?", "acceptedAnswer": {"@type": "Answer", "text": "Start a public link with cloudflared or ngrok. Seaport copies the link when it is ready. You can also use a LAN address or QR code to test on your phone over the same Wi-Fi."}},
+              {"@type": "Question", "name": "Does it work with Docker, Vite and Next.js?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Anything listening on a local TCP port appears in the list, including Docker's published host ports. Common frameworks are labeled when recognised."}},
+              {"@type": "Question", "name": "Does Seaport work on Windows?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Choose Windows in the download switcher above. The x64 app runs on Windows 10 (1809+) or 11 and needs no installer. It is unsigned, so SmartScreen may warn on first run."}},
+              {"@type": "Question", "name": "Is Seaport free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Seaport is free and MIT licensed, with no account, paid tier or telemetry. The source is on GitHub."}},
+              {"@type": "Question", "name": "How do I install it on macOS?", "acceptedAnswer": {"@type": "Answer", "text": "Download the .dmg and move Seaport into Applications, or use the Homebrew command on the page. The current .dmg build needs a one-time Open Anyway step because it is not notarized yet. The Homebrew cask clears that block."}},
+              {"@type": "Question", "name": "What does it need from my computer?", "acceptedAnswer": {"@type": "Answer", "text": "Seaport reads local listening ports. It does not send your port list anywhere. Network sharing only starts when you choose a tunnel provider."}}
+            ]
+          },
+          {"@type": "WebSite", "@id": "https://seaport.samanp.xyz/#site", "url": "https://seaport.samanp.xyz/", "name": "Seaport", "inLanguage": "en"}
+        ]
+      }
+    </script>
+    <script type="module" crossorigin src="/assets/landing-build/app.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/landing-build/index.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111210" />
+    <meta name="author" content="Seaport contributors" />
+    <meta name="application-name" content="Seaport" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="keywords" content="local port monitor, port already in use, what is running on port 3000, macOS menu bar, Windows tray, localhost, open source" />
+    <meta name="description" content="See every local port, the process behind it, and what to do next. A small native port monitor for macOS and Windows. Free and open source." />
+    <link rel="canonical" href="https://seaport.samanp.xyz/" />
+    <link rel="alternate" type="text/plain" title="LLM-friendly site summary" href="/llms.txt" />
+    <link rel="icon" type="image/svg+xml" href="/assets/site/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Seaport" />
+    <meta property="og:title" content="Seaport | Know what's listening" />
+    <meta property="og:description" content="See every local port and the process behind it. Find it, open it, or stop it safely on macOS and Windows." />
+    <meta property="og:url" content="https://seaport.samanp.xyz/" />
+    <meta property="og:image" content="https://seaport.samanp.xyz/assets/site/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Seaport lists local ports with their processes and project details." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Seaport | Know what's listening" />
+    <meta name="twitter:description" content="See every local port and the process behind it. Find it, open it, or stop it safely on macOS and Windows." />
+    <meta name="twitter:image" content="https://seaport.samanp.xyz/assets/site/og.png" />
+    <title>Seaport | Know what's listening</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://seaport.samanp.xyz/#app",
+            "name": "Seaport",
+            "applicationCategory": "DeveloperApplication",
+            "applicationSubCategory": "Local port monitor",
+            "operatingSystem": ["macOS 14 or later", "Windows 10 (1809+) or Windows 11, x64"],
+            "url": "https://seaport.samanp.xyz/",
+            "downloadUrl": "https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg",
+            "installUrl": "https://github.com/samanx10/seaport/releases/latest",
+            "softwareVersion": "1.3.1",
+            "license": "https://github.com/samanx10/seaport/blob/main/LICENSE",
+            "description": "Free, open-source native utility for listing local listening ports, identifying their processes, and opening, stopping, or sharing services from the menu bar or Windows system tray.",
+            "featureList": [
+              "Local port and process information",
+              "Process and project details",
+              "Confirm before stopping a process",
+              "Cloudflare Tunnel and ngrok support",
+              "LAN address and QR code for phone testing",
+              "Search, pinned groups, and global shortcut"
+            ],
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "isAccessibleForFree": true,
+            "inLanguage": "en"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://seaport.samanp.xyz/#faq",
+            "mainEntity": [
+              {"@type": "Question", "name": "What does Seaport show?", "acceptedAnswer": {"@type": "Answer", "text": "Every listening local port with its process, PID, project folder and framework when available. On Windows, Seaport also lists UDP endpoints."}},
+              {"@type": "Question", "name": "Can I stop a process from Seaport?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Seaport asks before stopping it, sends SIGTERM first on macOS, and only escalates to SIGKILL if the process will not quit."}},
+              {"@type": "Question", "name": "Can I share a local port?", "acceptedAnswer": {"@type": "Answer", "text": "Start a public link with cloudflared or ngrok. Seaport copies the link when it is ready. You can also use a LAN address or QR code to test on your phone over the same Wi-Fi."}},
+              {"@type": "Question", "name": "Does it work with Docker, Vite and Next.js?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Anything listening on a local TCP port appears in the list, including Docker's published host ports. Common frameworks are labeled when recognised."}},
+              {"@type": "Question", "name": "Does Seaport work on Windows?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Choose Windows in the download switcher above. The x64 app runs on Windows 10 (1809+) or 11 and needs no installer. It is unsigned, so SmartScreen may warn on first run."}},
+              {"@type": "Question", "name": "Is Seaport free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Seaport is free and MIT licensed, with no account, paid tier or telemetry. The source is on GitHub."}},
+              {"@type": "Question", "name": "How do I install it on macOS?", "acceptedAnswer": {"@type": "Answer", "text": "Download the .dmg and move Seaport into Applications, or use the Homebrew command on the page. The current .dmg build needs a one-time Open Anyway step because it is not notarized yet. The Homebrew cask clears that block."}},
+              {"@type": "Question", "name": "What does it need from my computer?", "acceptedAnswer": {"@type": "Answer", "text": "Seaport reads local listening ports. It does not send your port list anywhere. Network sharing only starts when you choose a tunnel provider."}}
+            ]
+          },
+          {"@type": "WebSite", "@id": "https://seaport.samanp.xyz/#site", "url": "https://seaport.samanp.xyz/", "name": "Seaport", "inLanguage": "en"}
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

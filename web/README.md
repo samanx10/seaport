@@ -1,8 +1,20 @@
 # Seaport website
 
-Static HTML, CSS and JavaScript. No build step, no runtime dependencies, no third-party requests.
+The homepage is a React + TypeScript application in `../landing/`, built with Vite. The production build writes static HTML, CSS and a bundled JavaScript file into `web/`; React is not loaded from a CDN at runtime. The existing blog and supporting static files remain in this directory.
 
 ## Preview
+
+```sh
+pnpm --dir landing dev --host 127.0.0.1
+```
+
+Open the local URL shown by Vite. To build the static files for the website host:
+
+```sh
+pnpm --dir landing build
+```
+
+To preview the production output instead:
 
 ```sh
 python3 -m http.server 8000 --directory web
