@@ -12,6 +12,39 @@
     toastT = setTimeout(() => toast.classList.remove("show"), 2600);
   };
 
+  const platformDownloads = {
+    mac: {
+      url: "https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg",
+      label: "Download SeaPort for Mac",
+      specs: "macOS 14 or later · 2.8 MB · v1.3.1",
+    },
+    windows: {
+      url: "https://github.com/samanx10/seaport/releases/latest/download/SeaPort-Windows-x64.exe",
+      label: "Download SeaPort for Windows",
+      specs: "Windows 10 (1809+) or 11 · x64 · 93 MB · v1.3.1",
+    },
+  };
+  const downloadLink = $("#platformDownload");
+  const downloadLabel = $("#platformDownloadLabel");
+  const platformSpecs = $("#platformSpecs");
+  const macNote = $("#platformNoteMac");
+  const windowsNote = $("#platformNoteWindows");
+  document.querySelectorAll("[data-platform]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const selected = button.dataset.platform;
+      const download = platformDownloads[selected];
+      if (!download) return;
+      document.querySelectorAll("[data-platform]").forEach((choice) => {
+        choice.setAttribute("aria-pressed", String(choice === button));
+      });
+      downloadLink.href = download.url;
+      downloadLabel.textContent = download.label;
+      platformSpecs.textContent = download.specs;
+      macNote.hidden = selected !== "mac";
+      windowsNote.hidden = selected !== "windows";
+    });
+  });
+
   /* depth gauge (reads in port numbers) + header ink */
   const sections = [...document.querySelectorAll("main > section[data-depth]")];
   const header = $(".site-header"), stage = $("#stage");
