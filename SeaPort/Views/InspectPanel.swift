@@ -2,20 +2,21 @@ import SwiftUI
 
 struct InspectPanel: View {
     let port: PortInfo
+    let showProcess: Bool
     let lanURL: String?
     let onRevealInFinder: () -> Void
     let onCopy: (String) -> Void
 
     @Environment(TunnelStore.self) private var tunnelStore
 
-    // Inline ngrok-authtoken setup state. Activates when a tunnel
-    // start fails with the missing-authtoken signal.
+    @State private var showTunnel = false
+    // Inline ngrok setup after a missing-token error.
     @State private var authtokenInput: String = ""
     @State private var savingAuthtoken: Bool = false
     @State private var authtokenError: String? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             if let cwd = port.enrichment?.workingDirectory {
                 pathRow(
                     label: "inspect.directory",
@@ -50,20 +51,27 @@ struct InspectPanel: View {
             }
             labelValue(label: "inspect.user", value: port.user)
             labelValue(label: "inspect.protocol", value: protocolLabel)
-            labelValue(label: "inspect.process", value: "\(port.processName) · PID \(port.pid)")
+            if showProcess {
+                labelValue(label: "inspect.process", value: "\(port.processName) · PID \(port.pid)")
+            }
             Divider().padding(.vertical, 2)
-            tunnelSection
             if let lanURL {
-                Divider().padding(.vertical, 2)
-                lanSection(url: lanURL)
+                DisclosureGroup("Test on phone") {
+                    lanSection(url: lanURL)
+                        .padding(.top, 8)
+                }
+            }
+            DisclosureGroup("Share publicly", isExpanded: $showTunnel) {
+                tunnelSection
+                    .padding(.top, 8)
+            }
+            .onChange(of: tunnelStore.tunnels[port.port]?.status, initial: true) { _, status in
+                if status != nil { showTunnel = true }
             }
         }
+        .disclosureGroupStyle(DetailDisclosureStyle())
         .padding(12)
-        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(Theme.separator, lineWidth: 1)
-        }
+        .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         .padding(.horizontal, 14)
         .padding(.bottom, 12)
     }
@@ -76,10 +84,6 @@ struct InspectPanel: View {
 
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Share publicly")
-                    .font(.callout)
-                    .foregroundStyle(Theme.secondaryText)
-
                 if let tunnel {
                     tunnelStatusView(tunnel)
                 } else if tunnelStore.isActiveProviderInstalled {
@@ -330,9 +334,6 @@ struct InspectPanel: View {
     private func lanSection(url: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Test on phone")
-                    .font(.callout)
-                    .foregroundStyle(Theme.secondaryText)
                 Text(url)
                     .font(.callout.monospaced())
                     .textSelection(.enabled)
@@ -402,7 +403,7 @@ struct InspectPanel: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             labelColumn(label)
             Text(value)
-                .font(.caption)
+                .font(.callout)
                 .foregroundStyle(valueColor)
                 .textSelection(.enabled)
             Spacer(minLength: 0)
@@ -466,6 +467,32 @@ private extension TunnelProviderID {
         switch self {
         case .cloudflared: return "tunnel.cloudflaredNotInstalled"
         case .ngrok: return "tunnel.ngrokNotInstalled"
+        }
+    }
+}
+
+private struct DetailDisclosureStyle: DisclosureGroupStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                configuration.isExpanded.toggle()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.secondaryText)
+                        .rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
+                        .accessibilityHidden(true)
+                    configuration.label
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 30)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .hoverFeedback()
+            .accessibilityValue(configuration.isExpanded ? Text("Expanded") : Text("Collapsed"))
+            if configuration.isExpanded { configuration.content }
         }
     }
 }

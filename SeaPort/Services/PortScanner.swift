@@ -98,6 +98,14 @@ public actor PortScanner {
         }
     }
 
+    func stillListening(_ port: PortInfo) async -> Bool {
+        let priorScan = lastScanAt
+        await refreshNow()
+        return !Task.isCancelled && !lastScanFailed && lastScanAt != priorScan && lastPorts.contains {
+            $0.id == port.id && $0.firstSeenAt == port.firstSeenAt && $0.processName == port.processName
+        }
+    }
+
     private func performScan() async {
         do {
             let scanned = try await source.snapshot()

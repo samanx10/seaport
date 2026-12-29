@@ -4,7 +4,7 @@
 
 # SeaPort
 
-See what's running on your Mac's ports, right from the menu bar.
+Find out what's listening on your local ports from the desktop, terminal, or browser.
 
 Current release: **v1.3.1**.
 
@@ -17,7 +17,17 @@ Current release: **v1.3.1**.
 
 </div>
 
-## Install
+## Terminal and browser
+
+The [CLI package](cli/README.md) supports macOS, Linux, and Windows. To try it from this checkout, use Node.js 20 or later and install `lsof` on macOS or Linux.
+
+```sh
+node cli/bin.mjs 3000
+node cli/bin.mjs tui
+node cli/bin.mjs ui
+```
+
+## Install on macOS
 
 1. Download [**SeaPort.dmg**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg).
 2. Open it and drag SeaPort into Applications.

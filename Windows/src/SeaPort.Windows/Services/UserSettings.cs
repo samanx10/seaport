@@ -12,7 +12,7 @@ public enum ThemeChoice
 public sealed record UserSettings(ThemeChoice Theme, int RefreshSeconds)
 {
     private static readonly string SettingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SeaPort", "settings.json");
-    public static UserSettings Default { get; } = new(ThemeChoice.Dark, 4);
+    public static UserSettings Default { get; } = new(ThemeChoice.System, 4);
 
     public static UserSettings Load()
     {

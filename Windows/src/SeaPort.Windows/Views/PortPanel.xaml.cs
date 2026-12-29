@@ -25,7 +25,9 @@ public sealed partial class PortPanel : UserControl
     private bool _isChangingStartup;
     private string? _publicTunnelUrl;
     private string? _networkUrl;
-    private string? _shareEndpointKey;
+    private PortEndpoint? SelectedEndpoint { get; set; }
+    private ContentDialog? _stopDialog;
+    private bool _scanFailed;
     private ushort? _activeTunnelPort;
 
     public PortPanel()
@@ -43,11 +45,37 @@ public sealed partial class PortPanel : UserControl
 
     public void ShowSettings()
     {
-        SettingsPanel.Visibility = Visibility.Visible;
-        EndpointList.Visibility = Visibility.Collapsed;
-        EmptyState.Visibility = Visibility.Collapsed;
-        DetailPanel.Visibility = Visibility.Collapsed;
+        if (SelectedEndpoint is not null) ShowList();
+        ShowPage(SettingsPanel, "Settings");
         _ = LoadStartupStateAsync();
+    }
+
+    private void ShowPage(FrameworkElement page, string title)
+    {
+        var showingList = page == ListPanel;
+        ListPanel.Visibility = showingList ? Visibility.Visible : Visibility.Collapsed;
+        DetailPanel.Visibility = page == DetailPanel ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPanel.Visibility = page == SettingsPanel ? Visibility.Visible : Visibility.Collapsed;
+        RefreshButton.Visibility = SettingsButton.Visibility = ListPanel.Visibility;
+        BackButton.Visibility = showingList ? Visibility.Collapsed : Visibility.Visible;
+        Heading.Text = title;
+        FooterText.Text = "SeaPort";
+        if (!showingList) BackButton.Focus(FocusState.Programmatic);
+    }
+
+    private void Back_Click(object sender, RoutedEventArgs args) => ShowList();
+
+    private void ShowList()
+    {
+        var previous = SelectedEndpoint;
+        SelectedEndpoint = null;
+        SharePanel.Visibility = TunnelSetupRow.Visibility = Visibility.Collapsed;
+        _networkUrl = null;
+        ShowPage(ListPanel, "Local ports");
+        if (previous is not null && EndpointList.ContainerFromItem(previous) is ListViewItem row)
+            row.Focus(FocusState.Programmatic);
+        else
+            SearchBox.Focus(FocusState.Programmatic);
     }
 
     private async void Panel_Loaded(object sender, RoutedEventArgs args)
@@ -67,65 +95,83 @@ public sealed partial class PortPanel : UserControl
         _isScanning = true;
         try
         {
-            StatusText.Text = "Checking local ports";
             _allEndpoints = await _scanner.ScanAsync();
-            ApplyFilter();
-            StatusText.Text = $"{_allEndpoints.Count} active endpoint{(_allEndpoints.Count == 1 ? "" : "s")} · updated just now";
+            _scanFailed = false;
         }
         catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
-            StatusText.Text = "Port scan unavailable";
-            FooterText.Text = exception.Message;
+            _scanFailed = true;
         }
         finally { _isScanning = false; }
+        ApplyFilter();
+
+        if (SelectedEndpoint is { } selected && !_allEndpoints.Contains(selected))
+        {
+            _stopDialog?.Hide();
+            ShowList();
+            FooterText.Text = "This port has changed. Select it again to continue.";
+        }
     }
 
     private void ApplyFilter()
     {
-        var selectedKey = SelectedEndpoint?.Key;
         var query = SearchBox.Text.Trim();
         var filtered = string.IsNullOrEmpty(query)
             ? _allEndpoints
             : _allEndpoints.Where(endpoint => endpoint.Port.ToString().Contains(query, StringComparison.OrdinalIgnoreCase)
                 || endpoint.ProcessName.Contains(query, StringComparison.OrdinalIgnoreCase)
                 || endpoint.Address.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || endpoint.Protocol.ToString().Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+                || endpoint.ProtocolLabel.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
 
-        if (SettingsPanel.Visibility == Visibility.Visible) return;
-        if (_visibleEndpoints.SequenceEqual(filtered)) return;
-        _visibleEndpoints.Clear();
-        foreach (var endpoint in filtered) _visibleEndpoints.Add(endpoint);
-        if (selectedKey is not null)
-            EndpointList.SelectedItem = _visibleEndpoints.FirstOrDefault(endpoint => endpoint.Key == selectedKey);
-        EmptyState.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        EmptyTitle.Text = _allEndpoints.Count == 0 ? "No active ports" : "No matching ports";
-        EndpointList.Visibility = filtered.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        // Keep existing containers so a refresh doesn't reset keyboard focus or scroll position.
+        if (!_visibleEndpoints.SequenceEqual(filtered))
+        {
+            var remaining = filtered.ToHashSet();
+            for (var i = _visibleEndpoints.Count - 1; i >= 0; i--)
+                if (!remaining.Contains(_visibleEndpoints[i])) _visibleEndpoints.RemoveAt(i);
+            for (var i = 0; i < filtered.Count; i++)
+                if (i == _visibleEndpoints.Count || _visibleEndpoints[i] != filtered[i])
+                    _visibleEndpoints.Insert(i, filtered[i]);
+            while (_visibleEndpoints.Count > filtered.Count)
+                _visibleEndpoints.RemoveAt(_visibleEndpoints.Count - 1);
+        }
+
+        var empty = filtered.Count == 0;
+        EmptyState.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        EndpointList.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+        var count = $"{filtered.Count} port{(filtered.Count == 1 ? "" : "s")}";
+        StatusText.Text = _scanFailed ? "Scan failed. Showing the last results." : count;
+        if (!empty) return;
+
+        var searching = query.Length > 0 && _allEndpoints.Count > 0;
+        ClearSearchButton.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
+        EmptyTitle.Text = searching ? "No matching ports" : _scanFailed ? "Unable to scan ports" : "No active ports";
+        EmptyMessage.Text = searching ? "Try a port number, process name or address."
+            : _scanFailed ? "Use Refresh ports to try again." : "Open a local service to see its port here.";
+        if (_scanFailed && _allEndpoints.Count == 0) StatusText.Text = "";
     }
 
     private void Search_Changed(object sender, TextChangedEventArgs args) => ApplyFilter();
 
-    private void Endpoint_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    private void ClearSearch_Click(object sender, RoutedEventArgs args)
     {
-        if (EndpointList.SelectedItem is not PortEndpoint endpoint)
-        {
-            DetailPanel.Visibility = Visibility.Collapsed;
-            SharePanel.Visibility = Visibility.Collapsed;
-            _networkUrl = null;
-            _shareEndpointKey = null;
-            return;
-        }
-        if (_shareEndpointKey is not null && _shareEndpointKey != endpoint.Key)
-        {
-            SharePanel.Visibility = Visibility.Collapsed;
-            _networkUrl = null;
-            _shareEndpointKey = null;
-        }
-        SelectedTitle.Text = $"{endpoint.ProcessName} · PID {endpoint.ProcessId}";
-        SelectedAddress.Text = $"{endpoint.ProtocolLabel} · {endpoint.DisplayAddress}";
-        DetailPanel.Visibility = Visibility.Visible;
+        SearchBox.Text = "";
+        SearchBox.Focus(FocusState.Programmatic);
     }
 
-    private PortEndpoint? SelectedEndpoint => EndpointList.SelectedItem as PortEndpoint;
+    private void Endpoint_Click(object sender, ItemClickEventArgs args)
+    {
+        if (args.ClickedItem is not PortEndpoint endpoint) return;
+        SelectedEndpoint = endpoint;
+        SelectedTitle.Text = $"{endpoint.ProcessName} · {endpoint.ProcessLabel}";
+        SelectedAddress.Text = $"{endpoint.ProtocolLabel} · {endpoint.DisplayAddress}";
+        var isTcp = endpoint.Protocol == TransportProtocol.Tcp;
+        OpenButton.Visibility = SharingActions.Visibility = isTcp ? Visibility.Visible : Visibility.Collapsed;
+        Grid.SetColumn(CopyButton, isTcp ? 1 : 0);
+        Grid.SetColumnSpan(CopyButton, isTcp ? 1 : 2);
+        ShowPage(DetailPanel, $"Port {endpoint.Port}");
+        DetailPanel.ChangeView(null, 0, null, true);
+    }
 
     private async void Open_Click(object sender, RoutedEventArgs args)
     {
@@ -162,9 +208,9 @@ public sealed partial class PortPanel : UserControl
 
         try
         {
-            _networkUrl = $"http://{host}:{endpoint.Port}";
+            var url = $"http://{host}:{endpoint.Port}";
             using var generator = new QRCodeGenerator();
-            using var data = generator.CreateQrCode(_networkUrl, QRCodeGenerator.ECCLevel.M);
+            using var data = generator.CreateQrCode(url, QRCodeGenerator.ECCLevel.M);
             var png = new PngByteQRCode(data).GetGraphic(5);
             using var stream = new InMemoryRandomAccessStream();
             using (var writer = new DataWriter(stream))
@@ -176,9 +222,10 @@ public sealed partial class PortPanel : UserControl
             stream.Seek(0);
             var image = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage();
             await image.SetSourceAsync(stream);
+            if (SelectedEndpoint != endpoint) return;
+            _networkUrl = url;
             NetworkQrImage.Source = image;
             NetworkUrlText.Text = _networkUrl;
-            _shareEndpointKey = endpoint.Key;
             SharePanel.Visibility = Visibility.Visible;
         }
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or System.Runtime.InteropServices.COMException)
@@ -202,6 +249,7 @@ public sealed partial class PortPanel : UserControl
         try
         {
             var details = await _processInspector.InspectAsync(endpoint.ProcessId);
+            if (SelectedEndpoint != endpoint) return;
             var content = new StackPanel { Spacing = 8 };
             AddDetail(content, "Runtime", details.Runtime);
             AddDetail(content, "Project folder", details.ProjectPath);
@@ -246,22 +294,39 @@ public sealed partial class PortPanel : UserControl
         {
             XamlRoot = XamlRoot,
             Title = "Stop this process?",
-            Content = $"This will stop {endpoint.ProcessName} (PID {endpoint.ProcessId}) and may close its other work.",
+            Content = $"Stopping {endpoint.ProcessName} (PID {endpoint.ProcessId}) will close port {endpoint.Port} and all other ports it uses. Unsaved work may be lost.",
             PrimaryButtonText = "Stop process",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Close
         };
-        if (await ShowDialogAsync(dialog) != ContentDialogResult.Primary) return;
+        if (_dialogOpen) return;
+        _stopDialog = dialog;
+        try
+        {
+            if (await ShowDialogAsync(dialog) != ContentDialogResult.Primary) return;
+        }
+        finally { _stopDialog = null; }
         try
         {
             using var process = System.Diagnostics.Process.GetProcessById(endpoint.ProcessId);
+            var current = await _scanner.ScanAsync();
+            if (SelectedEndpoint != endpoint || !current.Contains(endpoint))
+            {
+                FooterText.Text = "The port changed. Refresh before trying again.";
+                return;
+            }
             process.Kill();
             // Give Windows a moment to release the socket so the rescan doesn't show a stale row.
             using (var wait = new CancellationTokenSource(TimeSpan.FromSeconds(3)))
             {
                 try { await process.WaitForExitAsync(wait.Token); }
-                catch (OperationCanceledException) { }
+                catch (OperationCanceledException)
+                {
+                    FooterText.Text = "The process has not exited yet. Refresh to check again.";
+                    return;
+                }
             }
+            ShowList();
             FooterText.Text = $"Stopped {endpoint.ProcessName}";
             await RefreshAsync();
         }
@@ -283,7 +348,8 @@ public sealed partial class PortPanel : UserControl
             FooterText.Text = "Stop the current tunnel before starting another.";
             return;
         }
-        TunnelSetupRow.Visibility = Visibility.Visible;
+        TunnelSetupRow.Visibility = TunnelSetupRow.Visibility == Visibility.Visible
+            ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void LaunchTunnel_Click(object sender, RoutedEventArgs args)
@@ -292,6 +358,7 @@ public sealed partial class PortPanel : UserControl
         var provider = TunnelProviderPicker.SelectedIndex == 1 ? TunnelProvider.Ngrok : TunnelProvider.Cloudflare;
         try
         {
+            ClearTunnelUrl();
             _tunnel.Start(provider, endpoint.LocalUrl);
             _activeTunnelPort = endpoint.Port;
             TunnelStatus.Text = $"Starting tunnel for :{endpoint.Port}";
@@ -310,14 +377,27 @@ public sealed partial class PortPanel : UserControl
         _tunnel.Stop();
         TunnelRow.Visibility = Visibility.Collapsed;
         TunnelSetupRow.Visibility = Visibility.Collapsed;
-        CopyTunnelButton.Visibility = Visibility.Collapsed;
-        _publicTunnelUrl = null;
+        ClearTunnelUrl();
         _activeTunnelPort = null;
         TunnelStatus.Text = "Tunnel stopped";
     }
 
+    private void ClearTunnelUrl()
+    {
+        CopyTunnelButton.Visibility = Visibility.Collapsed;
+        _publicTunnelUrl = null;
+    }
+
     private void OnTunnelStatusChanged(string status) => DispatcherQueue.TryEnqueue(() =>
     {
+        if (!_tunnel.IsRunning)
+        {
+            ClearTunnelUrl();
+            _activeTunnelPort = null;
+            TunnelRow.Visibility = Visibility.Collapsed;
+            FooterText.Text = "Tunnel stopped";
+            return;
+        }
         TunnelStatus.Text = _activeTunnelPort is { } port && status.StartsWith("https://", StringComparison.Ordinal)
             ? $"Port {port} · {status}"
             : status;
@@ -339,14 +419,6 @@ public sealed partial class PortPanel : UserControl
     }
 
     private void SettingsButton_Click(object sender, RoutedEventArgs args) => ShowSettings();
-
-    private void SettingsDone_Click(object sender, RoutedEventArgs args)
-    {
-        SettingsPanel.Visibility = Visibility.Collapsed;
-        ApplyFilter();
-        EndpointList.Visibility = _visibleEndpoints.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        if (EndpointList.SelectedItem is not null) DetailPanel.Visibility = Visibility.Visible;
-    }
 
     private void Theme_Changed(object sender, SelectionChangedEventArgs args)
     {

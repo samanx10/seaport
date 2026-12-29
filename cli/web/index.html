@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listening ports | Seaport</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 10c4-3 7 3 12 0s8 3 12 0M4 16c4-3 7 3 12 0s8 3 12 0M4 22c4-3 7 3 12 0s8 3 12 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="27" cy="5" r="1.6" fill="currentColor"/>
+      </svg>
+      Seaport
+    </div>
+    <div class="refresh">
+      <time id="updated"></time>
+      <button id="refresh" type="button">Refresh</button>
+    </div>
+  </header>
+  <main>
+    <div class="toolbar">
+      <h1>Listening ports <span id="count"></span></h1>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="10" cy="10" r="6.5"/>
+          <path d="m15 15 6 6"/>
+        </svg>
+        <input id="search" type="search" aria-label="Filter listening ports" placeholder="Port, process, PID or folder" autocomplete="off">
+      </label>
+    </div>
+    <p id="status" role="status">Scanning ports…</p>
+    <table hidden>
+      <thead><tr>
+        <th scope="col">Port</th>
+        <th scope="col">Process</th>
+        <th scope="col">PID</th>
+        <th scope="col" class="address">Address</th>
+        <th scope="col" class="folder">Folder</th>
+        <th scope="col"><span class="sr-only">Inspect</span></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </main>
+  <dialog aria-labelledby="title">
+    <div class="dialog-header">
+      <h2 id="title"></h2>
+      <button id="close" type="button" aria-label="Close" autofocus>×</button>
+    </div>
+    <dl>
+      <dt>Process</dt><dd id="name"></dd>
+      <dt>PID</dt><dd id="pid"></dd>
+      <dt>Address</dt><dd id="address"></dd>
+      <dt>Folder</dt><dd id="folder"></dd>
+    </dl>
+    <p id="message" role="status"></p>
+    <p id="warning" hidden>Stopping this process will close all its ports. Unsaved work may be lost.</p>
+    <div class="actions">
+      <button id="copy" type="button">Copy address</button>
+      <button id="stop" type="button" class="primary">Stop process</button>
+      <button id="cancel" type="button" hidden>Cancel</button>
+      <button id="confirm" type="button" class="primary" hidden>Stop process</button>
+    </div>
+  </dialog>
+</body>
+</html>

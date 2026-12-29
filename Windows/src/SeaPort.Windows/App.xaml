@@ -1,39 +1,8 @@
 <Application
     x:Class="SeaPort.Windows.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    >
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Application.Resources>
-    <ResourceDictionary>
-      <ResourceDictionary.ThemeDictionaries>
-        <ResourceDictionary x:Key="Default">
-          <SolidColorBrush x:Key="SeaBackgroundBrush" Color="#101A24" />
-          <SolidColorBrush x:Key="SeaSurfaceBrush" Color="#182531" />
-          <SolidColorBrush x:Key="SeaSurfaceRaisedBrush" Color="#202F3C" />
-          <SolidColorBrush x:Key="SeaTextBrush" Color="#EDF3F5" />
-          <SolidColorBrush x:Key="SeaMutedBrush" Color="#9BAAB5" />
-          <SolidColorBrush x:Key="SeaAccentBrush" Color="#53C6C0" />
-          <SolidColorBrush x:Key="SeaLineBrush" Color="#33424D" />
-        </ResourceDictionary>
-        <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="SeaBackgroundBrush" Color="#F3F6F7" />
-          <SolidColorBrush x:Key="SeaSurfaceBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="SeaSurfaceRaisedBrush" Color="#E9EFF1" />
-          <SolidColorBrush x:Key="SeaTextBrush" Color="#17232D" />
-          <SolidColorBrush x:Key="SeaMutedBrush" Color="#5F6D77" />
-          <SolidColorBrush x:Key="SeaAccentBrush" Color="#087E83" />
-          <SolidColorBrush x:Key="SeaLineBrush" Color="#D4DEE2" />
-        </ResourceDictionary>
-        <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="SeaBackgroundBrush" Color="#101A24" />
-          <SolidColorBrush x:Key="SeaSurfaceBrush" Color="#182531" />
-          <SolidColorBrush x:Key="SeaSurfaceRaisedBrush" Color="#202F3C" />
-          <SolidColorBrush x:Key="SeaTextBrush" Color="#EDF3F5" />
-          <SolidColorBrush x:Key="SeaMutedBrush" Color="#9BAAB5" />
-          <SolidColorBrush x:Key="SeaAccentBrush" Color="#53C6C0" />
-          <SolidColorBrush x:Key="SeaLineBrush" Color="#33424D" />
-        </ResourceDictionary>
-      </ResourceDictionary.ThemeDictionaries>
-    </ResourceDictionary>
+    <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
   </Application.Resources>
 </Application>

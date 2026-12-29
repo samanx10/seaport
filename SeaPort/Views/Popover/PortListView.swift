@@ -3,6 +3,7 @@ import SwiftUI
 /// Scrollable port list in either grouped sections or one flat list.
 struct PortListView: View {
     let store: PortStore
+    @State private var expandedID: String?
     @Environment(TunnelStore.self) private var tunnelStore
     @Environment(PopoverState.self) private var popoverState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -13,17 +14,31 @@ struct PortListView: View {
             if ports.isEmpty {
                 EmptyStateView(store: store)
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        switch store.settings.viewMode {
-                        case .sections: sections
-                        case .list: flatList(ports)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                            switch store.settings.viewMode {
+                            case .sections: sections
+                            case .list: flatList(ports)
+                            }
+                        }
+                    }
+                    .onChange(of: expandedID) { _, id in
+                        guard let id else { return }
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) {
+                            proxy.scrollTo(id, anchor: .top)
                         }
                     }
                 }
             }
         }
-        .onChange(of: store.searchText) { popoverState.collapsedSearchSections.removeAll() }
+        .onChange(of: store.searchText) {
+            popoverState.collapsedSearchSections.removeAll()
+            expandedID = nil
+        }
+        .onChange(of: ports) {
+            if !ports.contains(where: { $0.id == expandedID }) { expandedID = nil }
+        }
     }
 
     private var sections: some View {
@@ -53,7 +68,7 @@ struct PortListView: View {
     }
 
     private func toggleSection(_ id: String) {
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) {
             if store.searchText.isEmpty {
                 popoverState.collapsedSections.formSymmetricDifference([id])
             } else {
@@ -65,11 +80,13 @@ struct PortListView: View {
     private func row(_ port: PortInfo) -> some View {
         PortRow(
             port: port,
+            expandedID: $expandedID,
+            isDuplicate: store.filteredPorts.contains { $0.port == port.port && $0.id != port.id },
             lanURL: store.lanAddress.map { "http://\($0):\(port.port)" },
             rowDisplay: store.settings.rowDisplay,
             onOpen: { store.openInBrowser(port: port.port) },
             onCopy: { store.copyAddress(port: port.port) },
-            onKill: { Task { await store.kill(pid: port.pid) } },
+            onKill: { Task { await store.kill(port: port) } },
             onRevealInFinder: {
                 if let directory = port.enrichment?.workingDirectory {
                     store.revealInFinder(path: directory)
