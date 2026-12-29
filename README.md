@@ -8,7 +8,7 @@ Find out what's listening on your local ports from the desktop, terminal, or bro
 
 Current release: **v1.3.2**.
 
-[**Download for Mac**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg) · [**Download for Windows**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort-Windows-x64.exe) · [Website](https://seaport.samanp.xyz)
+[**Download for Mac**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg) · [**Download for Windows**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort-Windows-x64.exe) · [**npm package**](https://www.npmjs.com/package/seaport-cli) · [Website](https://seaport.samanp.xyz)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/popover-dark.png" />
@@ -19,13 +19,21 @@ Current release: **v1.3.2**.
 
 ## Terminal and browser
 
-The [CLI package](cli/README.md) supports macOS, Linux, and Windows. To try it from this checkout, use Node.js 20 or later and install `lsof` on macOS or Linux.
+Install [`seaport-cli`](https://www.npmjs.com/package/seaport-cli) from npm. One package gives you all three:
 
 ```sh
-node cli/bin.mjs 3000
-node cli/bin.mjs tui
-node cli/bin.mjs ui
+npm i -g seaport-cli
 ```
+
+| Command | What you get |
+| --- | --- |
+| `seaport` | CLI: a list of listening ports. Add a port to filter, or `--json` for scripts. |
+| `seaport tui` | TUI: a list in your terminal that you control from the keyboard. |
+| `seaport ui` | Browser: the same list as a local web page. |
+
+To try it without installing, run `npx seaport-cli`.
+
+It runs on macOS, Linux, and Windows with Node.js 20 or later. macOS and Linux also need `lsof`. See the [CLI guide](cli/README.md) for every command.
 
 ## Install on macOS
 

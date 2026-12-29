@@ -1,10 +1,13 @@
 # Contributing to SeaPort
 
-Thanks for taking the time to dig in. SeaPort is a small SwiftUI + AppKit
-codebase, a few thousand lines, kept deliberately readable. PRs are welcome
-from anyone.
+Thanks for taking the time to dig in. SeaPort is a macOS app (SwiftUI +
+AppKit), a Windows app, and an npm package,
+[`seaport-cli`](https://www.npmjs.com/package/seaport-cli), with the CLI, TUI
+and browser view. It's kept deliberately readable. PRs are welcome from anyone.
 
-## Quick start
+Set up only the part you want to change.
+
+## Mac app
 
 You need macOS 14+, Xcode (26 or later for Liquid Glass), and
 [XcodeGen](https://github.com/yonaskolb/XcodeGen).
@@ -27,6 +30,38 @@ swift test
 The tunnel feature needs [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
 or [`ngrok`](https://ngrok.com/download) installed.
 
+## CLI, TUI and browser view
+
+You need Node.js 20 or later, plus `lsof` on macOS or Linux. The package has
+no dependencies and no build step, so run it straight from the checkout:
+
+```sh
+node cli/bin.mjs        # CLI
+node cli/bin.mjs tui    # TUI
+node cli/bin.mjs ui     # browser view
+npm test --prefix cli
+```
+
+All three share the scanner in `cli/service.mjs`. To use your checkout as the
+`seaport` command, run `npm install -g ./cli`. To go back to the published
+version, run `npm i -g seaport-cli`.
+
+## Windows app
+
+See [Windows/README.md](Windows/README.md).
+
+## Website
+
+The homepage is a React app in `landing/`. Its build writes to `web/`, so
+commit both.
+
+```sh
+pnpm --dir landing install
+pnpm --dir landing dev
+pnpm --dir landing typecheck
+pnpm --dir landing build
+```
+
 ## Project layout
 
 ```
@@ -38,9 +73,12 @@ SeaPort/
   Views/      SwiftUI views (Popover/, PortRow, InspectPanel, Settings/…)
   Resources/  Localizable.xcstrings (English), Assets.xcassets (app icon)
 SeaPortTests/   XCTest suite
+cli/            seaport-cli npm package (CLI, TUI, browser view) and its tests
+Windows/        Windows app
+landing/        Homepage source (React, TypeScript, Vite)
 Casks/          Homebrew Cask formula
 Scripts/        release.sh, DMG layout, icon and DMG background generators
-web/            seaport.samanp.xyz landing page (static html/css/js)
+web/            What seaport.samanp.xyz serves: built homepage, blog, assets
 ```
 
 `ARCHITECTURE.md` is the source-of-truth design doc. Read it before
@@ -66,6 +104,10 @@ the workflow are added; then the same workflow signs and notarizes.
 [`Scripts/release.sh`](./Scripts/release.sh) runs the same steps locally
 (needs Xcode, XcodeGen, and `pip install dmgbuild`).
 
+The release workflow does not publish to npm. A maintainer bumps `version` in
+`cli/package.json`, runs `npm test --prefix cli`, then runs `npm publish` from
+`cli/`.
+
 SeaPort reads other processes' sockets and stops processes, so it is not
 sandboxed and can't ship on the App Store. The hardened runtime is on.
 
@@ -75,11 +117,13 @@ sandboxed and can't ship on the App Store. The hardened runtime is on.
    the scanner/enrichment pipeline. Easier to align early than to
    redo work.
 2. Branch off `main`. Keep one logical change per PR.
-3. Run `swift test` locally: CI will block the merge otherwise.
+3. Run the tests for what you changed: `swift test` for the Mac app,
+   `npm test --prefix cli` for the npm package.
 4. Match the existing code style (tight, unjudgmental comments only
    where the *why* isn't obvious from the names).
 5. Update or add tests in `SeaPortTests/` for any behaviour change in
-   `Core/`, `Services/`, or `Stores/`.
+   `Core/`, `Services/`, or `Stores/`, and in `cli/test/` for the npm
+   package.
 6. UI changes: include a before/after screenshot in the PR description.
    Copy changes: update the English source strings in
    `Localizable.xcstrings`.
