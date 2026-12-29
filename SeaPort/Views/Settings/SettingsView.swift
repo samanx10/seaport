@@ -124,9 +124,9 @@ struct SettingsView: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-            .foregroundStyle(isSelected ? Theme.accent : Theme.secondaryText)
+            .foregroundStyle(isSelected ? Theme.primaryText : Theme.secondaryText)
             .contentShape(shape)
-            .background(isSelected ? Theme.accent.opacity(0.14) : .clear, in: shape)
+            .background(isSelected ? Theme.highlight : .clear, in: shape)
             .settingsHoverFeedback(radius: 7)
         }
         .buttonStyle(.plain)

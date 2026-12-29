@@ -5,8 +5,10 @@ import SwiftUI
 /// Increase Contrast, and follows the user's accent color.
 enum Theme {
     static let primaryText = Color(nsColor: .labelColor)
-    static let secondaryText = Color(nsColor: .secondaryLabelColor)
-    static let tertiaryText = Color(nsColor: .tertiaryLabelColor)
+    static let secondaryText = Color(nsColor: NSColor(name: nil) { appearance in
+        let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        return NSColor(white: dark ? 0.76 : 0.35, alpha: 1)
+    })
     static let separator = Color(nsColor: .separatorColor)
 
     /// Resting background for chips, fields, and grouped content.

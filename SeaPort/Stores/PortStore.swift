@@ -196,6 +196,15 @@ public final class PortStore {
         BrowserService.revealInFinder(path: path)
     }
 
+    public func kill(port: PortInfo) async {
+        await scannerCommand?.value
+        guard await scanner.stillListening(port) else {
+            showBanner(String(localized: "This port has changed. Select it again."), kind: .error)
+            return
+        }
+        await kill(pid: port.pid)
+    }
+
     public func kill(pid: Int32) async {
         switch await processController.kill(pid: pid) {
         case .ok:

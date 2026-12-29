@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type Platform = "mac" | "windows";
 
@@ -36,8 +36,58 @@ function ArrowDown() {
   return <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m0 0 4-4m-4 4L6 9M4 16h12" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
 
+function PortDemo() {
+  const [state, setState] = useState<"busy" | "confirm" | "free">("busy");
+  const actionButton = useRef<HTMLButtonElement>(null);
+  const free = state === "free";
+  const action = state === "busy" ? "Stop server" : free ? "Reset demo" : "Stop process";
+  const status = state === "busy"
+    ? "Next.js (my-app) is using port 3000."
+    : free ? "Port 3000 is available." : "Stop my-app on port 3000?";
+
+  function cancelStop() {
+    setState("busy");
+    actionButton.current?.focus();
+  }
+
+  return (
+    <figure className="hero-product">
+      <div className="product-window">
+        <div className="window-chrome">
+          <span>Stop a sample server</span>
+          <span>Demo</span>
+        </div>
+        <div className="demo-preview">
+          <img
+            src="/assets/site/popover-dark.png"
+            width="920"
+            height="1200"
+            alt="Seaport showing Vite on 5173, PostgreSQL on 5432, Redis on 6379 and Python on 8080."
+          />
+          {free && (
+            <div aria-hidden="true">
+              <span className="port-count">4 ports</span>
+              <span className="server-count">1</span>
+              <span className="free-port">3000 &nbsp; Available</span>
+            </div>
+          )}
+        </div>
+        <div className="demo-controls">
+          <p role="status">{status}</p>
+          <div className="demo-actions">
+            {state === "confirm" && <button onClick={cancelStop}>Cancel</button>}
+            <button ref={actionButton} onClick={() => setState(state === "busy" ? "confirm" : free ? "busy" : "free")}>
+              {action}
+            </button>
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
 function App() {
-  const [platform, setPlatform] = useState<Platform>("mac");
+  const [platform, setPlatform] = useState<Platform>(() => /Windows/.test(navigator.userAgent) ? "windows" : "mac");
   const [copyState, setCopyState] = useState<"idle" | "copied" | "select">("idle");
   const build = builds[platform];
 
@@ -69,9 +119,8 @@ function App() {
     <main id="main">
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <p className="hero-index"><span className="live-mark"/> PORTS / PROCESSES / PROJECTS</p>
-          <h1 id="hero-title">Find what<br/>owns each port.</h1>
-          <p className="hero-lede">Every port on your machine, with the process and project behind it. Find it, open it, or stop it safely.</p>
+          <h1 id="hero-title">Port 3000<br/>already in use?</h1>
+          <p className="hero-lede">Seaport shows which project is running. Open it in your browser or stop it to free the port.</p>
           <div className="hero-actions">
             <div className="platform-switch" role="group" aria-label="Choose your platform">
               <button type="button" aria-pressed={platform === "mac"} onClick={() => setPlatform("mac")}>Mac</button>
@@ -81,54 +130,68 @@ function App() {
             <p className="build-requirements" aria-live="polite">{build.requirements}</p>
             <p className="platform-note" aria-live="polite">{build.note}{platform === "mac" && <> <a href="#first-launch">First launch details</a>.</>}</p>
           </div>
-          <div className="hero-facts"><span>FREE + OPEN SOURCE</span><span>NO ACCOUNT</span><span>NO TELEMETRY</span></div>
+          <p className="hero-facts">Free and open source. No account or telemetry.</p>
         </div>
 
-        <figure className="hero-product">
-          <div className="product-window">
-            <div className="window-chrome"><div className="window-lights"><i/><i/><i/></div><span>Seaport</span></div>
-            <img src="/assets/site/popover-dark.png" width="920" height="1200" alt="Seaport in dark mode showing five example ports across development servers, databases and runtimes."/>
-          </div>
-          <figcaption>5 EXAMPLE PORTS <b>·</b> 3 SERVICE GROUPS</figcaption>
-        </figure>
-      </section>
-
-      <section className="manifest" aria-label="Seaport at a glance">
-        <div className="manifest-label">A SMALL TOOL<br/>FOR A COMMON MESS</div>
-        <p>That port is busy.<br/><strong>Now you know why.</strong></p>
-        <div className="manifest-detail"><span>01 / FIND</span><span>Process · PID · Project</span></div>
-        <div className="manifest-detail"><span>02 / ACT</span><span>Open · Copy · Stop</span></div>
+        <PortDemo/>
       </section>
 
       <section className="workflow" id="how-it-works" aria-labelledby="workflow-title">
-        <div className="section-kicker"><span>02 / THE WORKFLOW</span><span>ONE MENU BAR. EVERY PORT.</span></div>
-        <div className="workflow-heading"><h2 id="workflow-title">From “what’s on 3000?”<br/><span>to back in the flow.</span></h2><p>Seaport puts the small, useful answers next to the work you’re already doing.</p></div>
+        <div className="workflow-heading">
+          <h2 id="workflow-title">From localhost<br/><span>to your phone.</span></h2>
+          <p>Open Seaport from your Mac menu bar or Windows system tray and pick the server you want to share.</p>
+        </div>
         <div className="workflow-grid">
-          <article><span className="step-no">01</span><div className="step-symbol symbol-target">⌖</div><h3>Find the process</h3><p>See the port, process name, PID, project folder and framework in one view.</p><span className="step-foot">NO TERMINAL HUNTING</span></article>
-          <article><span className="step-no">02</span><div className="step-symbol symbol-open">↗</div><h3>Take the next step</h3><p>Open the service, copy its address, or inspect more detail without leaving your flow.</p><span className="step-foot">ONE CLICK AWAY</span></article>
-          <article><span className="step-no">03</span><div className="step-symbol symbol-stop">⊗</div><h3>Clear it with care</h3><p>Stop a process only after confirmation. Seaport asks before it touches a running service.</p><span className="step-foot">YOU STAY IN CONTROL</span></article>
+          <article>
+            <h3>Find your project</h3>
+            <p>Search for 3000. Check the project folder and process ID before opening the server or stopping it.</p>
+          </article>
+          <article>
+            <h3>Test on your phone</h3>
+            <p>Run the server on your local network. Connect your phone to the same Wi-Fi and scan the QR code in Seaport to open the site.</p>
+          </article>
+          <article>
+            <h3>Send a preview link</h3>
+            <p>With cloudflared or ngrok installed, start a tunnel for your port. Seaport copies the public URL so you can send it to a teammate.</p>
+          </article>
         </div>
       </section>
 
       <section className="capabilities" aria-labelledby="capabilities-title">
-        <div className="capabilities-top"><div><div className="section-kicker"><span>03 / UNDER THE SURFACE</span><span>BUILT FOR DAILY DEVELOPMENT</span></div><h2 id="capabilities-title">See the service<br/><span>behind each port.</span></h2></div><p>From a single dev server to the services that make a project run, Seaport keeps the details close and the interface quiet.</p></div>
+        <div className="capabilities-top"><div><h2 id="capabilities-title">See the service<br/><span>behind each port.</span></h2></div><p>See your dev servers, databases and background services in one list.</p></div>
         <div className="capability-list">
-          <article><span>01</span><div><h3>Recognises your stack</h3><p>Next.js, Vite, Astro, Django, Rails, Docker and more. Labels appear when Seaport can identify them.</p></div><span className="capability-aside">FRAMEWORKS + SERVICES</span></article>
-          <article><span>02</span><div><h3>Works the way you work</h3><p>Use grouped sections or a flat list. Pin common services, add ports and ranges, and tune refresh or startup behavior.</p></div><span className="capability-aside">YOUR PREFERENCES</span></article>
-          <article><span>03</span><div><h3>Share when you choose</h3><p>Use cloudflared or ngrok for a public link, or a LAN address and QR code for quick device testing.</p></div><span className="capability-aside">LOCAL BY DEFAULT</span></article>
-          <article><span>04</span><div><h3>There when you need it</h3><p>On Mac, open Seaport with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>P</kbd>. On Windows, reach it from the system tray.</p></div><span className="capability-aside">MENU BAR + SYSTEM TRAY</span></article>
+          <article><div><h3>Recognises your stack</h3><p>Next.js, Vite, Astro, Django, Rails, Docker and more. Labels appear when Seaport can identify them.</p></div><span className="capability-aside">FRAMEWORKS + SERVICES</span></article>
+          <article><div><h3>Pin frequently used ports</h3><p>Use grouped sections or a flat list. Pin common services, add ports and ranges, and tune refresh or startup behavior.</p></div><span className="capability-aside">YOUR PREFERENCES</span></article>
+          <article><div><h3>Open Seaport from anywhere</h3><p>On Mac, open Seaport with <span className="shortcut"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>P</kbd></span>. On Windows, reach it from the system tray.</p></div><span className="capability-aside">MENU BAR + SYSTEM TRAY</span></article>
         </div>
       </section>
 
       <section className="install-section" id="install">
         <div className="install-layout">
-          <div className="install-copy"><div className="section-kicker"><span>04 / INSTALL</span><span>MACOS</span></div><h2>Install Seaport<br/><span>with Homebrew.</span></h2><p>Install Seaport alongside the rest of your Mac development tools.</p><p className="first-launch" id="first-launch">The current .dmg build is not notarized. On first open, choose <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>. Homebrew clears this block for you.</p></div>
-          <div className="brew-panel"><div className="brew-label"><span>TERMINAL</span><span>HOMEBREW</span></div><div className="command-row"><textarea id="brew-command" rows={2} value="brew trust samanx10/tap && brew install --cask samanx10/tap/seaport" readOnly aria-label="Homebrew install command"/><button type="button" onClick={copyInstallCommand}>{copyState === "copied" ? "COPIED" : "COPY"}<span aria-hidden="true">↗</span></button></div><p className="copy-feedback" aria-live="polite">{copyState === "select" ? "Command selected. Copy it with your keyboard." : "Updates with brew upgrade --cask seaport."}</p><a className="brew-docs" href="https://github.com/samanx10/seaport" target="_blank" rel="noreferrer">VIEW SOURCE ON GITHUB <span aria-hidden="true">↗</span></a></div>
+          <div className="install-copy">
+            <h2>Install Seaport</h2>
+            <div className="install-downloads">
+              {Object.values(builds).map(({ label, href, requirements }) => (
+                <div key={label}>
+                  <a href={href}><ArrowDown/>{label}</a>
+                  <p>{requirements}</p>
+                </div>
+              ))}
+            </div>
+            <a className="terminal-link" href="https://github.com/samanx10/seaport/tree/main/cli">
+              Try the CLI, terminal UI or browser dashboard
+            </a>
+            <p className="first-launch" id="first-launch">
+              On Mac, drag Seaport into Applications. The .dmg is not notarized. If prompted, choose <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.
+              On Windows, run the .exe directly. SmartScreen may warn you on first launch because the app is unsigned.
+            </p>
+          </div>
+          <div className="brew-panel"><div className="brew-label"><span>Install on Mac with Homebrew</span></div><div className="command-row"><textarea id="brew-command" rows={3} value={"brew trust samanx10/tap &&\nbrew install --cask samanx10/tap/seaport"} readOnly aria-label="Homebrew install command"/><button type="button" onClick={copyInstallCommand}>{copyState === "copied" ? "COPIED" : "COPY"}<span aria-hidden="true">↗</span></button></div><p className="copy-feedback" aria-live="polite">{copyState === "select" ? "Command selected. Copy it with your keyboard." : "Update with brew upgrade --cask seaport."}</p><a className="brew-docs" href="https://github.com/samanx10/seaport" target="_blank" rel="noreferrer">VIEW SOURCE ON GITHUB <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
 
       <section className="faq-section" id="faq" aria-labelledby="faq-title">
-        <div className="faq-heading"><div className="section-kicker"><span>05 / DETAILS</span><span>PLAIN ANSWERS</span></div><h2 id="faq-title">What to<br/><span>know first.</span></h2><p>Good to know before you install.</p></div>
+        <div className="faq-heading"><h2 id="faq-title">FAQ</h2></div>
         <div className="faq-list">{questions.map(([question, answer], index) => <details key={question}><summary><span className="faq-number">{String(index + 1).padStart(2, "0")}</span><span>{question}</span><i aria-hidden="true">+</i></summary><p>{answer}</p></details>)}</div>
       </section>
     </main>

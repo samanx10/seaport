@@ -2,6 +2,8 @@ import SwiftUI
 
 struct PortRow: View {
     let port: PortInfo
+    @Binding var expandedID: String?
+    let isDuplicate: Bool
     let lanURL: String?
     let rowDisplay: RowDisplay
     let onOpen: () -> Void
@@ -16,11 +18,9 @@ struct PortRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @State private var isHovering = false
-    @State private var isExpanded = false
+    private var isExpanded: Bool { expandedID == port.id }
     @State private var confirmingKill = false
-    /// Set when the user starts a tunnel from the row pill. Watched
-    /// by `.onChange` so we can auto-copy the public URL the moment
-    /// ngrok / cloudflared finishes booting.
+    /// Only the quick share action copies the URL automatically.
     @State private var autoCopyOnReady: Bool = false
 
     var body: some View {
@@ -28,8 +28,23 @@ struct PortRow: View {
         VStack(spacing: 0) {
             mainRow(tunnelStatus: tunnelStatus)
             if isExpanded {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        primaryActions
+                        Spacer(minLength: 0)
+                        stopButton
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 10) { primaryActions }
+                        stopButton.frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+                .controlSize(.regular)
+                .padding(.horizontal, 18)
+                .padding(.bottom, 12)
                 InspectPanel(
                     port: port,
+                    showProcess: title != port.processName || !showsPID,
                     lanURL: lanURL,
                     onRevealInFinder: onRevealInFinder,
                     onCopy: onCopyString
@@ -43,7 +58,8 @@ struct PortRow: View {
                 .padding(.horizontal, 6)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: isHovering)
         }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isExpanded)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: isExpanded)
+        .onChange(of: port.firstSeenAt) { confirmingKill = false }
         .onChange(of: tunnelStatus) { _, newStatus in
             switch newStatus {
             case .running(let url):
@@ -51,7 +67,7 @@ struct PortRow: View {
                 autoCopyOnReady = false
             case .failed:
                 autoCopyOnReady = false
-                isExpanded = true
+                expandedID = port.id
             case nil:
                 autoCopyOnReady = false
             case .starting:
@@ -66,106 +82,97 @@ struct PortRow: View {
         }
     }
 
-    // MARK: - Main row
+    private var primaryActions: some View {
+        Group {
+            Button("Open in browser", action: onOpen)
+            Button("Copy address", action: onCopy)
+        }
+    }
+
+    private var stopButton: some View {
+        Button("Stop process", role: .destructive) { confirmingKill = true }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 10)
+            .frame(minHeight: 28)
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.secondaryText))
+            .hoverFeedback(radius: 6)
+    }
 
     private func mainRow(tunnelStatus: TunnelStatus?) -> some View {
-        HStack(spacing: 8) {
-            Button {
-                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
-                    isExpanded.toggle()
-                }
-            } label: {
-                HStack(spacing: 10) {
-                    if showIcon {
-                        Image(systemName: (port.enrichment?.category ?? .unknown).symbol)
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(Theme.secondaryText)
-                            .frame(width: 20, height: 28)
-                            .accessibilityHidden(true)
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 8) {
-                            Text(verbatim: String(port.port))
-                                .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                                .foregroundStyle(Theme.primaryText)
-                                .monospacedDigit()
-                                .fixedSize()
-                            if showProcessName {
-                                Text(verbatim: port.processName)
-                                    .font(.system(size: 13, weight: .medium))
-                                    .foregroundStyle(Theme.primaryText)
-                            }
-                            switch tunnelStatus {
-                            case .running: TunnelBadge(label: "Public")
-                            case .starting: ProgressView().controlSize(.mini)
-                            case .failed: Image(systemName: "exclamationmark.triangle").foregroundStyle(Theme.warning)
-                            case nil: EmptyView()
-                            }
-                        }
-                        Text(verbatim: metadata)
-                            .font(.system(size: 11))
-                            .foregroundStyle(Theme.secondaryText)
-                    }
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(Theme.tertiaryText)
-                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
+        Button {
+            expandedID = isExpanded ? nil : port.id
+        } label: {
+            HStack(spacing: 12) {
+                Text(verbatim: String(port.port))
+                    .font(.system(size: 15, weight: .semibold))
+                    .monospacedDigit()
+                    .frame(width: 56, alignment: .leading)
+                if showIcon {
+                    Image(systemName: (port.enrichment?.category ?? .unknown).symbol)
+                        .font(.system(size: 14))
+                        .foregroundStyle(Theme.secondaryText)
+                        .frame(width: 18)
                         .accessibilityHidden(true)
                 }
-                .contentShape(Rectangle())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: title)
+                        .font(.system(size: 14, weight: .medium))
+                    Text(verbatim: metadata)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.secondaryText)
+                        .truncationMode(.middle)
+                }
+                .lineLimit(1)
+                Spacer(minLength: 0)
+                switch tunnelStatus {
+                case .running: TunnelBadge(label: "Public")
+                case .starting: ProgressView().controlSize(.small)
+                case .failed: Image(systemName: "exclamationmark.triangle").foregroundStyle(Theme.warning)
+                case nil: EmptyView()
+                }
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                    .frame(width: 24, height: 32)
+                    .accessibilityHidden(true)
             }
-            .buttonStyle(.plain)
-            .accessibilityValue(isExpanded ? Text("Expanded") : Text("Collapsed"))
-            .accessibilityHint(Text("Inspect port details"))
-
-            HStack(spacing: 4) {
-                Pill(
-                    icon: "arrow.up.right.square",
-                    title: "Open localhost in browser",
-                    accent: Theme.accent,
-                    action: onOpen
-                )
-                Pill(
-                    icon: "doc.on.doc",
-                    title: "Copy localhost address",
-                    accent: Theme.accent,
-                    action: onCopy
-                )
-                Pill(
-                    icon: Self.tunnelIcon(for: tunnelStatus),
-                    title: Self.tunnelPillTitle(for: tunnelStatus),
-                    accent: Theme.positive,
-                    action: tunnelTapped
-                )
-                Pill(
-                    icon: "xmark.circle",
-                    title: "row.killPid \(Int(port.pid))",
-                    accent: Theme.danger,
-                    action: { confirmingKill = true }
-                )
-            }
+            .padding(.horizontal, 18)
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 11)
-        .contentShape(Rectangle())
+        .buttonStyle(.plain)
+        .accessibilityValue(isExpanded ? Text("Expanded") : Text("Collapsed"))
+        .accessibilityHint(Text("Inspect port details"))
+        .contextMenu {
+            Button("Open in browser", action: onOpen)
+            Button("Copy address", action: onCopy)
+            Button(Self.tunnelActionTitle(for: tunnelStatus), action: tunnelTapped)
+            Divider()
+            Button("Stop process", role: .destructive) { confirmingKill = true }
+        }
         .onHover { isHovering = $0 }
     }
 
+    private var title: String {
+        if showProcessName { return port.processName }
+        return port.enrichment?.framework?.rowLabel ?? port.enrichment?.projectName ?? port.processName
+    }
+
+    private var showsPID: Bool { isDuplicate || details.isEmpty }
+
+    private var details: [String] {
+        [port.enrichment?.projectName, port.enrichment?.framework?.rowLabel, port.processName]
+            .compactMap { $0 }
+            .filter { !$0.isEmpty && $0 != title }
+    }
+
     private var metadata: String {
-        var parts: [String] = []
-        if let label = port.enrichment?.framework?.rowLabel {
-            parts.append(label)
-        } else if !showProcessName {
-            parts.append(port.processName)
+        if isDuplicate {
+            let network = port.protocolKind == .both ? "IPv4 + IPv6" : port.protocolKind == .ipv4 ? "IPv4" : "IPv6"
+            return "PID \(port.pid) · \(network)"
         }
-        if let project = port.enrichment?.projectName, !project.isEmpty {
-            parts.append(project)
-        }
-        parts.append("PID \(port.pid)")
-        return parts.joined(separator: " · ")
+        return showsPID ? "PID \(port.pid)" : details.joined(separator: " · ")
     }
 
     private var showIcon: Bool {
@@ -182,15 +189,7 @@ struct PortRow: View {
         tunnelStore.tunnels[port.port]?.status
     }
 
-    private static func tunnelIcon(for status: TunnelStatus?) -> String {
-        switch status {
-        case .failed: return "info.circle"
-        case .running, .starting: return "stop.circle"
-        case nil: return "square.and.arrow.up"
-        }
-    }
-
-    private static func tunnelPillTitle(for status: TunnelStatus?) -> LocalizedStringKey {
+    private static func tunnelActionTitle(for status: TunnelStatus?) -> LocalizedStringKey {
         switch status {
         case .failed: return "Review tunnel error"
         case .running, .starting: return "Stop public tunnel"
@@ -201,7 +200,7 @@ struct PortRow: View {
     private func tunnelTapped() {
         switch tunnelStatus {
         case .failed:
-            isExpanded = true
+            expandedID = port.id
         case .running, .starting:
             tunnelStore.stop(port: port.port)
         case nil:
@@ -209,7 +208,7 @@ struct PortRow: View {
                 autoCopyOnReady = true
                 tunnelStore.start(port: port.port)
             } else {
-                isExpanded = true
+                expandedID = port.id
                 onTunnelMissing()
             }
         }

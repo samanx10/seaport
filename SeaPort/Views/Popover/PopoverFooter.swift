@@ -8,30 +8,8 @@ struct PopoverFooter: View {
             ScanCadenceLabel(store: store)
             Spacer()
 
-            Button {
-                Task { await store.refreshNow() }
-            } label: {
-                FooterIcon(symbol: "arrow.clockwise", verticalOffset: -0.5)
-            }
-            .buttonStyle(.plain)
-            .hoverFeedback()
-            .keyboardShortcut("r", modifiers: .command)
-            .help("popover.refreshNow")
-            .accessibilityLabel(Text("Refresh now"))
-
             PinPresetMenu(settings: store.settings)
             ViewModeToggle(settings: store.settings)
-
-            Button {
-                NSApp.sendAction(#selector(AppDelegate.openSettings(_:)), to: nil, from: nil)
-            } label: {
-                FooterIcon(symbol: "gearshape")
-            }
-            .buttonStyle(.plain)
-            .hoverFeedback()
-            .keyboardShortcut(",", modifiers: .command)
-            .help("menu.preferences")
-            .accessibilityLabel(Text("menu.preferences"))
 
             Button {
                 NSApp.terminate(nil)
@@ -58,7 +36,7 @@ private struct ScanCadenceLabel: View {
                 .foregroundStyle(store.scanFailed ? Theme.warning : Theme.secondaryText)
                 .accessibilityHidden(true)
             Text(text)
-                .font(.system(size: 11))
+                .font(.system(size: 12))
                 .foregroundStyle(Theme.secondaryText)
         }
     }
@@ -76,7 +54,7 @@ private struct ScanCadenceLabel: View {
 
 private struct FooterIcon: View {
     let symbol: String
-    var size: CGFloat = 12
+    var size: CGFloat = 13
     var isSelected = false
     var verticalOffset: CGFloat = 0
 
@@ -85,7 +63,7 @@ private struct FooterIcon: View {
             .font(.system(size: size))
             .foregroundStyle(isSelected ? Theme.primaryText : Theme.secondaryText)
             .offset(y: verticalOffset)
-            .frame(width: 30, height: 28)
+            .frame(width: 32, height: 30)
             .contentShape(Rectangle())
     }
 }
@@ -142,7 +120,7 @@ private struct ViewModeToggle: View {
                 .background {
                     if isActive {
                         RoundedRectangle(cornerRadius: 3)
-                            .fill(Theme.highlight)
+                            .strokeBorder(Theme.secondaryText, lineWidth: 1)
                             .padding(2)
                     }
                 }

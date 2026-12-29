@@ -24,30 +24,27 @@ struct PortSectionView<RowContent: View>: View {
             HStack(spacing: 8) {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(Theme.tertiaryText)
+                    .foregroundStyle(Theme.secondaryText)
                     .rotationEffect(.degrees(isCollapsed ? 0 : 90))
 
                 if isPinned {
                     Image(systemName: "pin.fill")
                         .font(.system(size: 8))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.secondaryText)
                 }
 
                 title
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Theme.secondaryText)
 
                 Text(verbatim: String(count))
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Theme.tertiaryText)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.secondaryText)
                     .monospacedDigit()
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Theme.fill, in: Capsule())
 
                 Spacer()
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 18)
             .padding(.vertical, 8)
             .contentShape(Rectangle())
         }

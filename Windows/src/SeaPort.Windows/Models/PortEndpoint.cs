@@ -20,6 +20,7 @@ public sealed record PortEndpoint(
         : $"{Address}:{Port}";
     public string PortLabel => $":{Port}";
     public string ProtocolLabel => Protocol.ToString().ToUpperInvariant();
+    public string LocationLabel => $"{ProtocolLabel} · {Address}";
     public string ProcessLabel => $"PID {ProcessId}";
     public string LocalUrl
     {

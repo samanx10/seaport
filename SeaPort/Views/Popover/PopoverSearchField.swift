@@ -8,16 +8,23 @@ struct PopoverSearchField: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 12))
-                .foregroundStyle(Theme.tertiaryText)
+                .foregroundStyle(Theme.secondaryText)
 
-            TextField(text: $store.searchText) {
-                Text("popover.search.placeholder")
-                    .foregroundStyle(Theme.tertiaryText)
-            }
+            TextField("popover.search.placeholder", text: $store.searchText, prompt: Text(""))
             .textFieldStyle(.plain)
             .font(.system(size: 13))
             .foregroundStyle(Theme.primaryText)
             .focused(isFocused)
+            .overlay(alignment: .leading) {
+                if store.searchText.isEmpty {
+                    Text("popover.search.placeholder")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.secondaryText)
+                        .lineLimit(1)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
 
             if !store.searchText.isEmpty {
                 Button {
@@ -25,15 +32,15 @@ struct PopoverSearchField: View {
                     isFocused.wrappedValue = true
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(Theme.tertiaryText)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Clear search"))
             }
 
             Text(verbatim: "⌘K")
-                .font(.system(size: 10.5, weight: .medium))
-                .foregroundStyle(Theme.tertiaryText)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(Theme.secondaryText)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.separator, lineWidth: 1))
@@ -46,11 +53,11 @@ struct PopoverSearchField: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         .overlay {
             if isFocused.wrappedValue {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(Theme.accent.opacity(0.6), lineWidth: 1.5)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .strokeBorder(Theme.secondaryText, lineWidth: 1.5)
                     .allowsHitTesting(false)
             }
         }
