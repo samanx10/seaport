@@ -13,7 +13,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <RootNamespace>SeaPort.Windows</RootNamespace>
     <AssemblyName>SeaPort.Windows</AssemblyName>
-    <Version>1.3.1</Version>
+    <Version>1.3.2</Version>
     <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
     <GenerateAppxPackageOnBuild>false</GenerateAppxPackageOnBuild>
   </PropertyGroup>

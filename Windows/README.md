@@ -2,7 +2,7 @@
 
 SeaPort for Windows lives in the notification area beside the taskbar clock. Left-click the SeaPort icon to open the compact port panel. Right-click for Scan now, Settings, and Quit.
 
-Current release: **v1.3.1**. Download the [Windows x64 build](https://github.com/samanx10/seaport/releases/latest/download/SeaPort-Windows-x64.exe).
+Current release: **v1.3.2**. Download the [Windows x64 build](https://github.com/samanx10/seaport/releases/latest/download/SeaPort-Windows-x64.exe).
 
 ## What works
 

@@ -6,13 +6,13 @@ const builds = {
   mac: {
     label: "Download for Mac",
     href: "https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg",
-    requirements: "macOS 14+ · 2.8 MB · v1.3.1",
+    requirements: "macOS 14+ · v1.3.2",
     note: "The .dmg build is not notarized yet.",
   },
   windows: {
     label: "Download for Windows",
     href: "https://github.com/samanx10/seaport/releases/latest/download/SeaPort-Windows-x64.exe",
-    requirements: "Windows 10 (1809+) or 11 · x64 · 93 MB · v1.3.1",
+    requirements: "Windows 10 (1809+) or 11 · x64 · v1.3.2",
     note: "The app is unsigned, so SmartScreen may warn the first time you open it.",
   },
 } satisfies Record<Platform, { label: string; href: string; requirements: string; note: string }>;

@@ -6,7 +6,7 @@
 
 Find out what's listening on your local ports from the desktop, terminal, or browser.
 
-Current release: **v1.3.1**.
+Current release: **v1.3.2**.
 
 [**Download for Mac**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort.dmg) · [**Download for Windows**](https://github.com/samanx10/seaport/releases/latest/download/SeaPort-Windows-x64.exe) · [Website](https://seaport.samanp.xyz)
 

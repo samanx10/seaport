@@ -3,7 +3,7 @@
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
          IgnorableNamespaces="uap uap5">
-  <Identity Name="com.seaport.windows" Publisher="CN=SeaPort" Version="1.3.1.0" />
+  <Identity Name="com.seaport.windows" Publisher="CN=SeaPort" Version="1.3.2.0" />
   <Properties>
     <DisplayName>SeaPort</DisplayName>
     <PublisherDisplayName>SeaPort</PublisherDisplayName>
